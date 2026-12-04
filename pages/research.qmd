@@ -348,7 +348,7 @@ in A. Pollice, N. Salvati, & F. Schirripa Spagnolo (a cura di), **Book of Short 
 
 <li> **Denti, F.** and D'Angelo, L.  
 *`sanba`: An R Package for Bayesian Clustering of Distributions via Shared Atoms Nested Models*  
-**Submitted**, 2026+ - [[Preprint](https://arxiv.org/abs/2508.09758) - [GitHub](https://github.com/fradenti/sanba)]
+Provisionally accepted in the **Journal of Statistical Software**, 2026+ - [[Preprint](../pdf/Manuscript_preprint_Sanba_JSS) - [GitHub](https://github.com/fradenti/sanba)]
 
 </ol>
 
