@@ -89,7 +89,7 @@ courses <- tribble(
   "2025/2026", "Aug 2026", "Università della Svizzera italiana",
   "Instructor",
   "An Introduction to Bayesian Methods for the Social Sciences",
-  "29th Summer School in Social Science Methods", "40", "ENG",
+  "30th Summer School in Social Science Methods", "40", "ENG",
   "Jointly taught with A. Mira",
   
   

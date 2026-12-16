@@ -58,3 +58,20 @@ img {
   white-space: nowrap;
   text-align: right;
 }
+
+
+.pub-links { margin-top: .4rem; display: flex; flex-wrap: wrap; gap: .4rem; }
+
+.pub-btn {
+  display: inline-flex; align-items: center; gap: .35rem;
+  padding: .15rem .65rem; border-radius: 999px;
+  border: 1px solid #173B6C; color: #173B6C !important;
+  font-size: .8rem; text-decoration: none !important;
+  transition: all .15s ease;
+}
+.pub-btn:hover { background: #173B6C; color: #fff !important; transform: translateY(-1px); }
+
+.pub-github { border-color: #24292e; color: #24292e !important; }
+.pub-github:hover { background: #24292e; }
+
+ol > li { margin-bottom: 1.1rem; padding-bottom: .8rem; border-bottom: 1px solid #e6e6e6; }

@@ -403,6 +403,186 @@ ul.task-list li input[type="checkbox"] {
     updateResults();
   });
 </script>
+<style>
+.pub-links { margin-top:.45rem; display:flex; flex-wrap:wrap; gap:.4rem; }
+.pub-btn { display:inline-flex; align-items:center; gap:.35rem; padding:.15rem .65rem;
+  border-radius:999px; border:1px solid #173B6C; background:transparent; color:#173B6C !important;
+  font:inherit; font-size:.8rem; line-height:1.4; text-decoration:none !important;
+  cursor:pointer; transition:all .15s ease; }
+.pub-btn:hover { background:#173B6C; color:#fff !important; transform:translateY(-1px); }
+.pub-github { border-color:#24292e; color:#24292e !important; }
+.pub-github:hover { background:#24292e; }
+.pub-bibtex { border-color:#8a5a00; color:#8a5a00 !important; }
+.pub-bibtex:hover { background:#8a5a00; }
+.pub-btn.disabled { opacity:.35; border-color:#999; color:#777 !important; cursor:not-allowed;
+  pointer-events:none; transform:none; background:transparent; }
+ul.volume-papers { margin-bottom:.8rem; }
+ul.volume-papers > li { margin-bottom:.9rem; }
+ul.volume-papers .pub-links { margin-top:.3rem; }
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const clean = s => s.replace(/\s+/g, " ").trim();
+  const norm  = a => clean(a.textContent).toLowerCase();
+  const MAIN  = ["journal article", "book chapter", "proceeding", "proceedings"];
+  const PRE   = ["preprint", "postprint"];
+  const ICON  = { main:"bi-journal-text", pre:"bi-file-earmark-pdf", gh:"bi-github", bib:"bi-quote" };
+
+  // ---------- BibTeX helpers ----------
+  const esc = s => s.replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"--")
+                    .replace(/([&%#_$])/g,"\\$1");
+  const ascii = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z]/g,"");
+  const parseNames = s => {
+    s = clean(s).replace(/\band\b/g, ",").replace(/&/g, ",");
+    const out = [], re = /([^,]+?),\s*((?:[A-Z]\.\s*)+)(?=,|$)/g;
+    let m; while ((m = re.exec(s))) out.push(clean(m[1]) + ", " + clean(m[2]));
+    return out;
+  };
+  const doiFromHref = h => {
+    if (!h) return "";
+    let m = h.match(/^https?:\/\/(?:dx\.)?doi\.org\/(10\.[^?#\s]+)/) ||
+            h.match(/springer\.com\/(?:article|chapter)\/(10\.\d{4,9}\/[^?#\s]+)/) ||
+            h.match(/wiley\.com\/doi\/(?:e?pdf\/|full\/|abs\/)?(10\.\d{4,9}\/[^?#\s]+)/) ||
+            h.match(/projecteuclid\.org\/.*\/(10\.1214\/[^/?#]+?)(?:\.full|\.short)?(?:[?#]|$)/);
+    return m ? decodeURIComponent(m[1]) : "";
+  };
+  const headingOf = el => {
+    for (let n = el; n && n.tagName !== "MAIN" && n !== document.body; n = n.parentElement) {
+      for (let p = n.previousElementSibling; p; p = p.previousElementSibling) {
+        if (/^H[1-4]$/.test(p.tagName)) return p.textContent.toLowerCase();
+      }
+    }
+    return "";
+  };
+  const field = (k, v) => v ? `  ${k.padEnd(9)} = {${v}},\n` : "";
+
+  function buildBib(host, kind, vol) {
+    const nodes = [...host.childNodes];
+    const br = nodes.findIndex(n => n.nodeName === "BR");
+    const authorsTxt = clean(nodes.slice(0, br < 0 ? nodes.length : br).map(n => n.textContent).join(""));
+    const em = host.querySelector("em");
+    const title = em ? clean(em.textContent) : "";
+    let venue = vol ? vol.venue : "", after = "";
+    if (!vol) {
+      const st = [...host.querySelectorAll("strong")].find(s => !em || (em.compareDocumentPosition(s) & 4));
+      if (st) {
+        venue = clean(st.textContent);
+        const idx = nodes.findIndex(n => n === st || n.contains(st));
+        after = clean(nodes.slice(idx + 1).map(n => n.textContent).join(" "));
+      }
+    }
+    const all = after + " " + host.textContent;
+    const year = vol ? vol.year
+      : ((after.match(/\b(19|20)\d{2}\b/) || venue.match(/\b(19|20)\d{2}\b/) || [])[0] || "????");
+    const pg = (host.textContent.match(/pp\.\s*(\d+)\s*[-–]\s*(\d+)/) || []);
+    const pages = pg[1] ? `${pg[1]}--${pg[2]}` : "";
+    const names = parseNames(authorsTxt);
+    const key = ascii((names[0] || "anon").split(",")[0]) + year + ascii(title.split(" ").find(w => w.length > 3) || "x");
+    const mainLink = [...host.querySelectorAll("a")].find(a => MAIN.includes(norm(a)) && a.getAttribute("href"));
+    const href = mainLink ? mainLink.getAttribute("href") : "";
+    const doi = doiFromHref(href);
+    const eds = (after.match(/\(([^)]*editors?)\)/i) || [])[1];
+    let type = { article:"article", incollection:"incollection", inproceedings:"inproceedings", unpublished:"unpublished" }[kind];
+    let out = `@${type}{${key},\n` + field("author", names.map(esc).join(" and ")) + field("title", esc(title));
+    if (type === "article") out += field("journal", esc(venue));
+    else if (type !== "unpublished") out += field("booktitle", esc(venue));
+    if (type === "incollection" && eds) out += field("editor", parseNames(eds.replace(/editors?/i,"")).map(esc).join(" and "));
+    if (type === "unpublished") out += field("note", esc(clean(host.textContent.split("\n").find(l => /accepted|submitted/i.test(l)) || "Manuscript")));
+    out += field("pages", pages) + field("year", year) + field("doi", doi) + (doi ? "" : field("url", href));
+    return out.replace(/,\n$/, "\n") + "}";
+  }
+
+  // ---------- button builders ----------
+  const mk = (cls, icon, label, href) => {
+    const el = document.createElement(href ? "a" : "span");
+    el.className = "pub-btn " + cls + (href ? "" : " disabled");
+    if (href) { el.href = href; } else { el.setAttribute("aria-disabled", "true"); el.title = "Not available"; }
+    el.innerHTML = `<i class="bi ${icon}"></i> ${label}`;
+    return el;
+  };
+  const bibBtn = (bib, doi) => {
+    const b = document.createElement("button");
+    const label = `<i class="bi ${ICON.bib}"></i> BibTeX`;
+    b.type = "button"; b.className = "pub-btn pub-bibtex";
+    b.title = doi ? "Copy BibTeX (checked against doi.org)" : "Copy BibTeX to clipboard";
+    b.innerHTML = label;
+    b.addEventListener("click", async () => {
+      let text = bib, note = "Copied!";
+      if (doi) {
+        b.innerHTML = `<i class="bi bi-hourglass-split"></i> Checking DOI…`;
+        try {
+          const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 6000);
+          const r = await fetch("https://doi.org/" + doi, { headers: { Accept: "application/x-bibtex" }, signal: ctl.signal });
+          clearTimeout(to);
+          if (r.ok) {
+            const key = (bib.match(/^@\w+\{([^,]+),/) || [])[1] || "key";
+            text = (await r.text()).trim().replace(/^(@\w+\{)[^,]+,/, `$1${key},`);
+            note = "Copied (from DOI)";
+          } else note = "Copied (DOI check failed)";
+        } catch { note = "Copied (DOI check failed)"; }
+      }
+      try { await navigator.clipboard.writeText(text); }
+      catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+      b.innerHTML = `<i class="bi bi-check2"></i> ${note}`;
+      setTimeout(() => b.innerHTML = label, 2000);
+    });
+    return b;
+  };
+  const stripBrackets = host => host.childNodes.forEach(n => {
+    if (n.nodeType !== 3) return;
+    n.nodeValue = n.nodeValue.replace(/\s*[-–]?\s*\[+\s*$/, "").replace(/^[\s\[\]\-–]+$/, "");
+  });
+  const getHost = li => li.querySelector(":scope > p") || li;
+  const linkOf = (host, names) => {
+    const a = [...host.querySelectorAll("a")].find(a => names.includes(norm(a)));
+    return a ? { label: clean(a.textContent), href: a.getAttribute("href") || "" } : null;
+  };
+
+  // ---------- main ----------
+  document.querySelectorAll("ol > li").forEach(li => { try {
+    const head = headingOf(li.parentElement);
+    const kind = /book chapter/.test(head) ? "incollection" : /proceeding/.test(head) ? "inproceedings"
+               : /submitted/.test(head) ? "unpublished" : "article";
+    
+    // volume with nested papers
+    const ul = li.querySelector(":scope > ul.volume-papers");
+    if (ul) {
+      let host = li.querySelector(":scope > p");
+      if (!host) {                                   // text after the <ul> is not wrapped in <p>: wrap it
+        host = document.createElement("p");
+        [...li.childNodes].filter(n => ul.compareDocumentPosition(n) & 4).forEach(n => host.appendChild(n));
+        li.appendChild(host);
+      }
+      const st = host.querySelector("strong");
+      const vol = { venue: clean(st.textContent), year: (st.textContent.match(/\b(19|20)\d{2}\b/) || ["????"])[0] };
+      ul.querySelectorAll(":scope > li").forEach(pli => {
+        const h = getHost(pli), bib = buildBib(h, "inproceedings", vol);
+        const box = document.createElement("div"); box.className = "pub-links";
+        box.appendChild(bibBtn(bib, "")); h.appendChild(box);
+      });
+      const m = linkOf(host, MAIN); stripBrackets(host);
+      const box = document.createElement("div"); box.className = "pub-links";
+      if (m) box.appendChild(mk("pub-main", ICON.main, m.label, m.href));
+      m && [...host.querySelectorAll("a")].forEach(a => { if (MAIN.includes(norm(a))) a.remove(); });
+      host.appendChild(box);
+      return;
+    }
+
+    const host = getHost(li);
+    const main = linkOf(host, MAIN), pre = linkOf(host, PRE), gh = linkOf(host, ["github"]);
+    const bib = buildBib(host, kind, null);
+    stripBrackets(host);
+    const box = document.createElement("div"); box.className = "pub-links";
+    // a button exists only if the link is in the source; empty href -> greyed out
+    if (main) box.appendChild(mk("pub-main", ICON.main, main.label, main.href));
+    if (pre)  box.appendChild(mk("pub-pre",  ICON.pre,  pre.label,  pre.href));
+    if (gh)   box.appendChild(mk("pub-github", ICON.gh, "GitHub",   gh.href));
+    box.appendChild(bibBtn(bib, doiFromHref(main && main.href)));
+    [...host.querySelectorAll("a")].forEach(a => { if (MAIN.concat(PRE, ["github"]).includes(norm(a))) a.remove(); });
+    host.appendChild(box);
+  } catch (e) { console.warn("pub buttons: skipped an entry", e, li); } });
+});
+</script>
 <section id="publications" class="level1">
 <h1>Publications</h1>
 <div class="publication-search" role="search" aria-label="Search publications">
@@ -424,7 +604,7 @@ ul.task-list li input[type="checkbox"] {
 <li>
 <p>D’Angelo, L., <strong>Denti, F.</strong>, Canale, A., and Guindani, M.<br>
 <em>Decoding Neuronal Ensembles from Spatially-Referenced Calcium Traces: A Bayesian Semiparametric Approach</em><br>
-<strong>Journal of the American Statistical Association</strong>, 2026 - [<a href="">Journal Article</a> - <a href="https://arxiv.org/pdf/2508.09576v3">Preprint</a> - <a href="https://github.com/laura-dangelo/Bayesian_Clustering_of_Spatially-Referenced_Calcium_Traces">GitHub</a>]</p>
+<strong>Journal of the American Statistical Association</strong>, In press <a href="https://arxiv.org/pdf/2508.09576v3">Preprint</a> - <a href="https://github.com/laura-dangelo/Bayesian_Clustering_of_Spatially-Referenced_Calcium_Traces">GitHub</a>]</p>
 </li><li>
 <p><strong>Denti, F.</strong>, Balocchi, C., Denti, V., and Capitoli, G.<br>
 <em>Multiomics Tissue Segmentation via Spatially-Informed Nested Biclustering Methods</em><br>
@@ -452,9 +632,9 @@ ul.task-list li input[type="checkbox"] {
 </li><li>
 <p>Benedetti, L., Boniardi, E., Chiani, L., Ghirri, J., Mastropietro, M., Cappozzo, A., and <strong>Denti, F.</strong><br>
 <em>Variational Inference for Semiparametric Bayesian Novelty Detection in Large Datasets</em><br>
-<strong>Advances in Data Analysis and Classification</strong>, 2023 - [<a href="https://link.springer.com/article/10.1007/s11634-023-00569-z?utm_source=rct_congratemailt&amp;utm_medium=email&amp;utm_campaign=oa_20231204&amp;utm_content=10.1007/s11634-023-00569-z">Journal Article</a> - <a href="https://arxiv.org/abs/2212.01865">Preprint</a> - <a href="https://github.com/JacopoGhirri/VarBRAND">GitHub</a>]</p>
+<strong>Advances in Data Analysis and Classification</strong>, 2023 - [<a href="https://link.springer.com/article/10.1007/s11634-023-00569-z">Journal Article</a> - <a href="https://arxiv.org/abs/2212.01865">Preprint</a> - <a href="https://github.com/JacopoGhirri/VarBRAND">GitHub</a>]</p>
 </li><li>
-<p>Varghese, A., Santos-Fernandez E., <strong>Denti, F.</strong>, Mira, A., and Mergensen, K.<br>
+<p>Varghese, A., Santos-Fernandez, E., <strong>Denti, F.</strong>, Mira, A., and Mengersen, K.<br>
 <em>A global perspective on the intrinsic dimensionality of COVID-19 data</em><br>
 <strong>Scientific Reports</strong>, 2023 - [<a href="https://www.nature.com/articles/s41598-023-36116-1">Journal Article</a>- <a href="https://arxiv.org/abs/2212.01865">Preprint</a> - <a href="https://github.com/EdgarSantos-Fernandez/covid19_ID">GitHub</a>]</p>
 </li><li>
@@ -474,7 +654,7 @@ ul.task-list li input[type="checkbox"] {
 <em>The generalized ratios intrinsic dimension estimator</em><br>
 <strong>Scientific Reports</strong>, 2022 - [<a href="https://www.nature.com/articles/s41598-022-20991-1">Journal Article</a> - <a href="https://arxiv.org/abs/2104.13832">Preprint</a> - <a href="https://github.com/Fradenti/GRIDE_repo">GitHub</a>]</p>
 </li><li>
-<p>Santos-Fernandez, E., <strong>Denti, F.</strong>, Mengersen, K., and Mira A.<br>
+<p>Santos-Fernandez, E., <strong>Denti, F.</strong>, Mengersen, K., and Mira, A.<br>
 <em>The role of intrinsic dimension in high-resolution player tracking data – Insights in basketball</em><br>
 <strong>Annals of Applied Statistics</strong>, 2021 - [<a href="https://projecteuclid.org/journals/annals-of-applied-statistics/volume-16/issue-1/The-role-of-intrinsic-dimension-in-high-resolution-player-tracking/10.1214/21-AOAS1506.short">Journal Article</a> - <a href="https://arxiv.org/abs/2002.04148">Preprint</a> - <a href="https://github.com/EdgarSantos-Fernandez/id_basketball">GitHub</a>]</p>
 </li><li>
@@ -524,11 +704,12 @@ So I'll have to keep writing because I can certainly do it.
 <h3 class="anchored" data-anchor-id="book-chapters">Book Chapters</h3>
 <ol reversed="">
 <li>
-<p><strong>Denti, F.</strong>, Balocchi C., and Capitoli, G.<br>
+<p><strong>Denti, F.</strong>, Balocchi, C., and Capitoli, G.<br>
 <em>Segmenting brain MALDI-MSI data under separate exchangeability</em><br>
 in <strong>New Trends in Bayesian Statistics (BAYSM 2023)</strong> (Avalos-Pacheco, A., Bu, F., Franzolini, B., Hadj-Amar, B., editors), 2026 - [<a href="https://doi.org/10.1007/978-3-031-99009-0_1">Book Chapter</a>]</p>
 </li><li>
-Caponera, A., <strong>Denti, F.</strong>, Rigon, T., Sottosanti, A., and Gelfand, A. <em>Hierarchical Spatio-Temporal Modeling of Resting State fMRI Data</em><br>
+Caponera, A., <strong>Denti, F.</strong>, Rigon, T., Sottosanti, A., and Gelfand, A.<br>
+<em>Hierarchical Spatio-Temporal Modeling of Resting State fMRI Data</em><br>
 in <strong>Studies in Neural Data Science</strong> (Canale, A., Durante, D., Paci, L., Scarpa, B., editors), 2018 - [<a href="https://link.springer.com/chapter/10.1007/978-3-030-00039-4_7">Book Chapter</a>]<br>
 
 </li></ol>
@@ -539,59 +720,71 @@ in <strong>Studies in Neural Data Science</strong> (Canale, A., Durante, D., Pac
 <li>
 <strong>Denti, F.</strong> and Rizzelli, S.<br>
 <em>Contributed Discussion on “Sparse Bayesian factor analysis when the number of factors is unknown”</em><br>
-<strong>Bayesian Analysis</strong>, 2024 - [<a href="10.1214/24-BA1423">Journal Article</a>]
+<strong>Bayesian Analysis</strong>, 2024 - [<a href="https://doi.org/10.1214/24-BA1423">Journal Article</a>]
 </li></ol>
 </section>
 <section id="conference-proceedings" class="level3">
 <h3 class="anchored" data-anchor-id="conference-proceedings">Conference Proceedings</h3>
 <ol reversed="">
 <li>
-<p><strong>Denti, F.</strong> and Fasano, A.<br>
-<em>A comparison of approaches to approximate multivariate Gaussian probabilities based on dual Bayesian probit models</em>. in <strong>SMPS 2026 proceedings</strong> - Just accepted</p>
-</li><li>
-<p>Capitoli, G., Denti, V., Balocchi C., and <strong>Denti, F.</strong><br>
+<strong>Denti, F.</strong> and Fasano, A.<br>
+<em>A comparison of approaches to approximate multivariate Gaussian probabilities based on dual Bayesian probit models</em><br>
+in <strong>SMPS 2026 proceedings</strong> - Just accepted
+</li>
+<li>
+Capitoli, G., Denti, V., Balocchi, C., and <strong>Denti, F.</strong><br>
 <em>Bayesian Biclustering on a Renal Cell Carcinoma Tissue Section</em><br>
-in Alessio Pollice, Paolo Mariani (Editors) <strong>Methodological and Applied Statistics and Demography II - SIS 2024</strong>, Short Papers, Solicited Sessions. Springer - [<a href="https://link.springer.com/book/9783031643453">Proceeding</a>]</p>
-</li><li>
+in Alessio Pollice, Paolo Mariani (Editors) <strong>Methodological and Applied Statistics and Demography II - SIS 2024</strong>, Short Papers, Solicited Sessions. Springer - [<a href="https://link.springer.com/book/9783031643453">Proceeding</a>]
+</li>
+<li class="volume">
+<ul class="volume-papers">
+<li>
 D’Angelo, L., and <strong>Denti, F.</strong><br>
 <em>Bayesian analysis of Amazon’s best-selling books via finite nested mixture models</em> (pp.&nbsp;1117-1120)
 </li>
 <li>
 Di Noia, A., <strong>Denti, F.</strong>, and Mira, A.<br>
-<em>A tool for assessing weak identifiability of statistical models</em>, (pp.&nbsp;1230-1234)
+<em>A tool for assessing weak identifiability of statistical models</em> (pp.&nbsp;1230-1234)
 </li>
 <li>
 <strong>Denti, F.</strong>, Di Noia, A., and Mira, A.<br>
-<em>Bayesian nonparametric estimation of heterogeneous intrinsic dimension via product partition models</em>, (pp.&nbsp;316-321)
+<em>Bayesian nonparametric estimation of heterogeneous intrinsic dimension via product partition models</em> (pp.&nbsp;316-321)
 </li>
 <li>
 Capitoli, G., Colombara, S., Cotroneo, A., De Caro, F., Morandi, R., Schembri, C., Zapiola, A.G., and <strong>Denti, F.</strong><br>
-<em>Detecting latent spatial patterns in mass spectrometry brain imaging data via Bayesian mixtures</em>, (pp.&nbsp;1127-1132)
+<em>Detecting latent spatial patterns in mass spectrometry brain imaging data via Bayesian mixtures</em> (pp.&nbsp;1127-1132)
 </li>
-<p>in F.M. Chelli, M. Ciommi, S. Ingrassia, F. Mariani, M.C. Recchioni (a cura di) <strong>Book of Short Papers SEAS IN 2023</strong>, Pearson - [<a href="https://it.pearson.com/docenti/universita/partnership/sis.html">Proceedings</a>]</p>
+</ul>
+in F.M. Chelli, M. Ciommi, S. Ingrassia, F. Mariani, M.C. Recchioni (editors) <strong>Book of Short Papers SEAS IN 2023</strong>, Pearson - [<a href="https://it.pearson.com/docenti/universita/partnership/sis.html">Proceeding</a>]
+</li>
+<li class="volume">
+<ul class="volume-papers">
 <li>
 <strong>Denti, F.</strong>, D’Angelo, L., and Guindani, M.<br>
-<em>Bayesian approaches for capturing the heterogeneity of neuroimaging experiments</em>, (pp.&nbsp;17-29)
+<em>Bayesian approaches for capturing the heterogeneity of neuroimaging experiments</em> (pp.&nbsp;17-29)
 </li>
 <li>
 <strong>Denti, F.</strong>, Camerlenghi, F., Guindani, M., and Mira, A.<br>
-<em>Clustering artists based on the energy distributions of their songs on Spotify via the Common Atoms Model</em>, (pp.&nbsp;121-126)
+<em>Clustering artists based on the energy distributions of their songs on Spotify via the Common Atoms Model</em> (pp.&nbsp;121-126)
 </li>
 <li>
 <strong>Denti, F.</strong> and Mira, A.<br>
-<em>A tool to validate the assumptions on ratios of nearest neighbor distances: the Consecutive Ratio Paths</em>, (pp.&nbsp;1233-1238)
+<em>A tool to validate the assumptions on ratios of nearest neighbor distances: the Consecutive Ratio Paths</em> (pp.&nbsp;1233-1238)
 </li>
-<p>in A. Balzanella, M. Bini, C. Cavicchia, and R. Verde (a cura di), <strong>Book of Short Papers SIS 2022</strong>, Pearson - [<a href="https://it.pearson.com/docenti/universita/partnership/sis.html">Proceedings</a>]</p>
+</ul>
+in A. Balzanella, M. Bini, C. Cavicchia, and R. Verde (editors), <strong>Book of Short Papers SIS 2022</strong>, Pearson - [<a href="https://it.pearson.com/docenti/universita/partnership/sis.html">Proceeding</a>]
+</li>
 <li>
-<p><strong>Denti, F.</strong>, Cappozzo, A., and Greselin, F.<br>
+<strong>Denti, F.</strong>, Cappozzo, A., and Greselin, F.<br>
 <em>Outlier and novelty detection for Functional data: a semiparametric Bayesian approach</em><br>
-in <strong>Book of Short Papers of the 5th international workshop on Models and Learning for Clustering and Classification</strong>, (Ingrassia A., Punzo A., Rocci R., editors) (pp.&nbsp;33-38), Ledizioni - [<a href="https://zenodo.org/record/5598945#.YZPWzy-B0qy">Proceedings</a>]</p>
-</li><li>
-<p><strong>Denti, F.</strong>, Cappozzo, A., and Greselin, F.<br>
+in <strong>Book of Short Papers of the 5th international workshop on Models and Learning for Clustering and Classification</strong>, (Ingrassia, A., Punzo, A., Rocci, R., editors) (pp.&nbsp;33-38), Ledizioni - [<a href="https://zenodo.org/record/5598945#.YZPWzy-B0qy">Proceeding</a>]
+</li>
+<li>
+<strong>Denti, F.</strong>, Cappozzo, A., and Greselin, F.<br>
 <em>Bayesian nonparametric adaptive classification with robust prior information</em><br>
-in A. Pollice, N. Salvati, &amp; F. Schirripa Spagnolo (a cura di), <strong>Book of Short Papers SIS 2020</strong> (pp.&nbsp;655-660). Pearson.<br>
-[<a href="https://it.pearson.com/content/dam/region-core/italy/pearson-italy/pdf/Docenti/Università/Pearson-SIS-2020-atti-convegno.pdf">Proceedings</a>]</p>
-</li></ol>
+in A. Pollice, N. Salvati, &amp; F. Schirripa Spagnolo (editors), <strong>Book of Short Papers SIS 2020</strong> (pp.&nbsp;655-660). Pearson - [<a href="https://it.pearson.com/content/dam/region-core/italy/pearson-italy/pdf/Docenti/Università/Pearson-SIS-2020-atti-convegno.pdf">Proceeding</a>]
+</li>
+</ol>
 </section>
 </div>
 <div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
@@ -608,7 +801,7 @@ in A. Pollice, N. Salvati, &amp; F. Schirripa Spagnolo (a cura di), <strong>Book
 <li>
 <p><strong>Denti, F.</strong> and D’Angelo, L.<br>
 <em><code>sanba</code>: An R Package for Bayesian Clustering of Distributions via Shared Atoms Nested Models</em><br>
-Provisionally accepted in the <strong>Journal of Statistical Software</strong>, 2026+ - [<a href="../pdf/Manuscript_preprint_Sanba_JSS">Preprint</a> - <a href="https://github.com/fradenti/sanba">GitHub</a>]</p>
+Provisionally accepted in the <strong>Journal of Statistical Software</strong>, 2026+ - [<a href="../pdf/Manuscript_preprint_Sanba_JSS.pdf">Preprint</a> - <a href="https://github.com/fradenti/sanba">GitHub</a>]</p>
 </li></ol>
 <div class="columns">
 <div class="column" style="width:90%;">
