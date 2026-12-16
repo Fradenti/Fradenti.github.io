@@ -405,17 +405,22 @@ ul.task-list li input[type="checkbox"] {
 </script>
 <style>
 .pub-links { margin-top:.45rem; display:flex; flex-wrap:wrap; gap:.4rem; }
-.pub-btn { display:inline-flex; align-items:center; gap:.35rem; padding:.15rem .65rem;
-  border-radius:999px; border:1px solid #173B6C; background:transparent; color:#173B6C !important;
+.pub-btn { --c:#173B6C; --h:#fff;
+  display:inline-flex; align-items:center; gap:.35rem; padding:.15rem .65rem;
+  border-radius:999px; border:1px solid var(--c); background:transparent; color:var(--c) !important;
   font:inherit; font-size:.8rem; line-height:1.4; text-decoration:none !important;
   cursor:pointer; transition:all .15s ease; }
-.pub-btn:hover { background:#173B6C; color:#fff !important; transform:translateY(-1px); }
-.pub-github { border-color:#24292e; color:#24292e !important; }
-.pub-github:hover { background:#24292e; }
-.pub-bibtex { border-color:#8a5a00; color:#8a5a00 !important; }
-.pub-bibtex:hover { background:#8a5a00; }
-.pub-btn.disabled { opacity:.35; border-color:#999; color:#777 !important; cursor:not-allowed;
-  pointer-events:none; transform:none; background:transparent; }
+.pub-btn:hover { background:var(--c); color:var(--h) !important; transform:translateY(-1px); }
+.pub-github { --c:#24292e; }
+.pub-bibtex { --c:#8a5a00; }
+.pub-btn.disabled { --c:#777; opacity:.4; cursor:not-allowed; pointer-events:none; transform:none; background:transparent; }
+
+/* dark theme (Quarto adds .quarto-dark to <body>; also follow the OS if the page has no toggle) */
+body.quarto-dark .pub-btn { --c:#8db4f0; --h:#14181f; }
+body.quarto-dark .pub-github { --c:#e6edf3; }
+body.quarto-dark .pub-bibtex { --c:#e8b45a; }
+body.quarto-dark .pub-btn.disabled { --c:#9aa4b2; opacity:.35; }
+
 ul.volume-papers { margin-bottom:.8rem; }
 ul.volume-papers > li { margin-bottom:.9rem; }
 ul.volume-papers .pub-links { margin-top:.3rem; }
@@ -604,7 +609,7 @@ document.addEventListener("DOMContentLoaded", () => {
 <li>
 <p>D’Angelo, L., <strong>Denti, F.</strong>, Canale, A., and Guindani, M.<br>
 <em>Decoding Neuronal Ensembles from Spatially-Referenced Calcium Traces: A Bayesian Semiparametric Approach</em><br>
-<strong>Journal of the American Statistical Association</strong>, In press <a href="https://arxiv.org/pdf/2508.09576v3">Preprint</a> - <a href="https://github.com/laura-dangelo/Bayesian_Clustering_of_Spatially-Referenced_Calcium_Traces">GitHub</a>]</p>
+<strong>Journal of the American Statistical Association</strong>, 2026 - [<a href="">Journal Article</a> - <a href="https://arxiv.org/pdf/2508.09576v3">Preprint</a> - <a href="https://github.com/laura-dangelo/Bayesian_Clustering_of_Spatially-Referenced_Calcium_Traces">GitHub</a>]</p>
 </li><li>
 <p><strong>Denti, F.</strong>, Balocchi, C., Denti, V., and Capitoli, G.<br>
 <em>Multiomics Tissue Segmentation via Spatially-Informed Nested Biclustering Methods</em><br>
