@@ -174,6 +174,125 @@ m |>
 ```
 
 A visual summary of talks, posters and attended events, built with the [leaflet](https://rstudio.github.io/leaflet/) package.
+```{=html}
+<style>
+/* ---------- talk cards ---------- */
+ul.talk-list { list-style:none; padding:0; margin:1rem 0 2rem;
+  display:grid; grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); gap:.9rem; }
+ul.talk-list > li.talk-card { --acc:#173B6C; position:relative; display:flex; gap:.8rem; align-items:flex-start;
+  justify-content:space-between; margin:0; padding:.85rem 1rem .85rem 1.1rem;
+  border:1px solid rgba(128,128,128,.28); border-left:5px solid var(--acc); border-radius:12px;
+  background:rgba(128,128,128,.06); transition:transform .15s ease, box-shadow .15s ease; }
+ul.talk-list > li.talk-card:hover { transform:translateY(-2px); box-shadow:0 6px 16px rgba(0,0,0,.14); }
+.talk-main { min-width:0; flex:1 1 auto; }
+.talk-badge { display:inline-block; font-size:.68rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--acc); border:1px solid var(--acc); border-radius:999px; padding:.02rem .55rem; margin-bottom:.35rem; }
+.talk-venue { display:block; font-weight:700; font-size:1.02rem; line-height:1.3; color:var(--acc) !important; text-decoration:none !important; }
+.talk-venue:hover { text-decoration:underline !important; }
+.talk-title { font-style:italic; margin:.3rem 0 .55rem; line-height:1.35; }
+.talk-meta { display:flex; flex-wrap:wrap; gap:.35rem; }
+.talk-venue + .talk-meta { margin-top:.55rem; }
+.talk-chip { display:inline-flex; align-items:center; gap:.3rem; font-size:.78rem; padding:.05rem .6rem;
+  border-radius:999px; background:rgba(128,128,128,.14); }
+.talk-chip i { color:var(--acc); }
+.talk-cam { flex:0 0 auto; display:flex; align-items:center; justify-content:center; width:2.3rem; height:2.3rem;
+  border-radius:50%; border:1px solid var(--acc); background:transparent; transition:all .15s ease; }
+.talk-cam:hover { background:rgba(128,128,128,.22); transform:scale(1.08); }
+.talk-cam img { width:20px; height:20px; margin:0 !important; transition:filter .2s ease; }
+/* camera icon follows the theme: invert in dark mode */
+body.quarto-dark .talk-cam img { filter:invert(1) brightness(1.15); }
+
+/* accent colour per section */
+ul.talk-list[data-sect="plenary"]     > li { --acc:#c2410c; }
+ul.talk-list[data-sect="invited"]     > li { --acc:#173B6C; }
+ul.talk-list[data-sect="seminar"]     > li { --acc:#0f766e; }
+ul.talk-list[data-sect="contributed"] > li { --acc:#6d28d9; }
+ul.talk-list[data-sect="poster"]      > li { --acc:#be185d; }
+ul.talk-list[data-sect="other"]       > li { --acc:#475569; }
+body.quarto-dark ul.talk-list[data-sect="plenary"]     > li { --acc:#fb923c; }
+body.quarto-dark ul.talk-list[data-sect="invited"]     > li { --acc:#8db4f0; }
+body.quarto-dark ul.talk-list[data-sect="seminar"]     > li { --acc:#5eead4; }
+body.quarto-dark ul.talk-list[data-sect="contributed"] > li { --acc:#c4b5fd; }
+body.quarto-dark ul.talk-list[data-sect="poster"]      > li { --acc:#f9a8d4; }
+body.quarto-dark ul.talk-list[data-sect="other"]       > li { --acc:#94a3b8; }
+
+.talk-count { font-size:.5em; font-weight:600; vertical-align:middle; margin-left:.5rem; padding:.1rem .6rem;
+  border-radius:999px; background:rgba(128,128,128,.18); }
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const MONTH = /(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4}/;
+  const clean = s => s.replace(/\s+/g, " ").trim();
+  const html  = nodes => nodes.map(n => n.nodeType === 3 ? n.nodeValue : n.outerHTML).join("");
+  const isCam = a => a.tagName === "A" && a.querySelector("img[src*='cam']");
+  const sectOf = h => /plenary/.test(h) ? "plenary" : /seminar/.test(h) ? "seminar" : /invited/.test(h) ? "invited"
+                    : /contributed/.test(h) ? "contributed" : /poster/.test(h) ? "poster" : "other";
+  const headingEl = el => {
+    for (let n = el; n && n.tagName !== "MAIN" && n !== document.body; n = n.parentElement)
+      for (let p = n.previousElementSibling; p; p = p.previousElementSibling)
+        if (/^H[1-4]$/.test(p.tagName)) return p;
+    return null;
+  };
+  const chip = (icon, h, fix) => `<span class="talk-chip"><i class="bi ${icon}"></i><span${fix ? ' class="fix"' : ""}>${h}</span></span>`;
+
+  document.querySelectorAll("ul").forEach(ul => {
+    const items = [...ul.querySelectorAll(":scope > li")].filter(li => li.querySelector("img[src*='cam']"));
+    if (!items.length) return;
+    const h = headingEl(ul);
+    ul.classList.add("talk-list");
+    ul.dataset.sect = sectOf(h ? h.textContent.toLowerCase() : "");
+    if (h && !h.querySelector(".talk-count")) h.insertAdjacentHTML("beforeend", `<span class="talk-count">${items.length}</span>`);
+
+    items.forEach(li => { try {
+      const host = li.querySelector(":scope > p") || li;
+      const lines = [[]]; host.childNodes.forEach(n => n.nodeName === "BR" ? lines.push([]) : lines[lines.length - 1].push(n));
+      const venueA = [...host.querySelectorAll("a")].find(a => !isCam(a));
+      const cam = [...host.querySelectorAll("a")].find(isCam);
+      const em = host.querySelector("em");
+      const fixTexts = [...host.querySelectorAll(".fix")].map(f => clean(f.textContent)).filter(Boolean);
+      const isFix = s => fixTexts.some(f => f.length > 1 && (s.includes(f) || f.includes(s)));
+
+      // line with type + title (only if the entry has a talk title)
+      let badge = "", title = "";
+      if (em) {
+        const line = lines.find(L => L.some(n => n === em)) || [];
+        const before = line.slice(0, line.indexOf(em));
+        badge = html(before).replace(/:\s*$/, "").trim();
+        title = em.innerHTML;
+      }
+      // meta line = last line, without the camera link
+      const metaNodes = lines[lines.length - 1].filter(n => !(n.nodeType === 1 && (n === cam || n.contains(cam))));
+      let metaTxt = clean(metaNodes.map(n => n.textContent).join(""));
+      metaTxt = metaTxt.replace(/\s*-\s*$/, "").replace(/\s+-\s*-\s*$/, "").trim();
+      const dm = metaTxt.match(MONTH);
+      let place = metaTxt, date = "";
+      if (dm) { date = dm[0]; place = clean(metaTxt.slice(0, dm.index)).replace(/\s*-\s*$/, ""); }
+      place = place.replace(/\s*-\s*$/, "");
+
+      const card = document.createElement("div"); card.className = "talk-main";
+      card.innerHTML =
+        (badge ? `<span class="talk-badge">${badge}</span>` : "") +
+        `<a class="talk-venue" href="${venueA ? venueA.getAttribute("href") : "#"}">${venueA ? venueA.innerHTML : ""}</a>` +
+        (title ? `<div class="talk-title">${title}</div>` : "") +
+        `<div class="talk-meta">` +
+          (place ? chip("bi-geo-alt-fill", place, isFix(place)) : "") +
+          (date  ? chip("bi-calendar3", date, isFix(date)) : "") +
+        `</div>`;
+      if (venueA && venueA.target) card.querySelector(".talk-venue").target = venueA.target;
+
+      const camA = document.createElement("a"); camA.className = "talk-cam"; camA.title = "Photos / details";
+      camA.href = cam ? cam.getAttribute("href") : "#";
+      const img = cam.querySelector("img"); img.removeAttribute("width"); img.removeAttribute("height");
+      camA.appendChild(img);
+
+      li.classList.add("talk-card");
+      li.replaceChildren(card, camA);
+    } catch (e) { console.warn("talk cards: skipped", e, li); } });
+  });
+});
+</script>
+```
+
 
 ## Plenary Talks
 

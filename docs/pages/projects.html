@@ -348,44 +348,226 @@ ul.task-list li input[type="checkbox"] {
 <p>The proposed approach uses flexible Bayesian nonparametric models tailored to structured data. Such data include grouped observations or arrangements in matrix form. Examples are measurements collected across multiple locations and features. These models capture dependencies within and across groups. They also preserve the contextual information essential for scientific interpretation.</p>
 <p>The methodology is motivated by compelling real-world applications. One example is analyzing brain imaging data to uncover shared patterns of neural activity. Another is the study of complex molecular data from modern imaging technologies, aimed at detecting underlying spatial and biochemical structures. While inspired by these applications, the proposed models are broadly applicable to a wide range of scientific domains that face similar data challenges.</p>
 <p>A central objective of the project is to bridge theory and practice. The project pairs methodological advances with tangible impact. This includes developing open-source software to ensure the methods are accessible and usable by the broader research community.</p>
+<style>
+.pub-links { margin-top:.45rem; display:flex; flex-wrap:wrap; gap:.4rem; }
+.pub-btn { --c:#173B6C; --h:#fff;
+  display:inline-flex; align-items:center; gap:.35rem; padding:.15rem .65rem;
+  border-radius:999px; border:1px solid var(--c); background:transparent; color:var(--c) !important;
+  font:inherit; font-size:.8rem; line-height:1.4; text-decoration:none !important;
+  cursor:pointer; transition:all .15s ease; }
+.pub-btn:hover { background:var(--c); color:var(--h) !important; transform:translateY(-1px); }
+.pub-github { --c:#24292e; }
+.pub-bibtex { --c:#8a5a00; }
+.pub-btn.disabled { --c:#777; opacity:.4; cursor:not-allowed; pointer-events:none; transform:none; background:transparent; }
+
+/* dark theme (Quarto adds .quarto-dark to <body>; also follow the OS if the page has no toggle) */
+body.quarto-dark .pub-btn { --c:#8db4f0; --h:#14181f; }
+body.quarto-dark .pub-github { --c:#e6edf3; }
+body.quarto-dark .pub-bibtex { --c:#e8b45a; }
+body.quarto-dark .pub-btn.disabled { --c:#9aa4b2; opacity:.35; }
+
+/* card layout with a logo on the right (research projects page) */
+.pub-entry { display:flex; gap:1.2rem; align-items:flex-start; justify-content:space-between;
+  padding-bottom:.9rem; margin-bottom:1.1rem; border-bottom:1px solid rgba(128,128,128,.35); }
+.pub-entry .pub-text { flex:1 1 auto; min-width:0; }
+.pub-entry .pub-text p { margin-bottom:0; }
+.pub-entry > p { flex:0 0 150px; margin:0; }           /* Quarto wraps the <img> in a <p> */
+.pub-entry img.pub-logo { display:block; width:100%; height:auto; margin:0; border-radius:6px; }
+@media (max-width:576px) { .pub-entry { flex-direction:column-reverse; } .pub-entry > p { flex-basis:auto; width:110px; } }
+
+ul.volume-papers { margin-bottom:.8rem; }
+ul.volume-papers > li { margin-bottom:.9rem; }
+ul.volume-papers .pub-links { margin-top:.3rem; }
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const clean = s => s.replace(/\s+/g, " ").trim();
+  const norm  = a => clean(a.textContent).toLowerCase();
+  const MAIN  = ["journal article", "journal", "book chapter", "proceeding", "proceedings"];
+  const PRE   = ["preprint", "postprint"];
+  const ICON  = { main:"bi-journal-text", pre:"bi-file-earmark-pdf", gh:"bi-github", bib:"bi-quote" };
+
+  // ---------- BibTeX helpers ----------
+  const esc = s => s.replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"--")
+                    .replace(/([&%#_$])/g,"\\$1");
+  const ascii = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z]/g,"");
+  const parseNames = s => {
+    s = clean(s).replace(/\band\b/g, ",").replace(/&/g, ",");
+    const out = [], re = /([^,]+?),\s*((?:[A-Z]\.\s*)+)(?=,|$)/g;
+    let m; while ((m = re.exec(s))) out.push(clean(m[1]) + ", " + clean(m[2]));
+    return out;
+  };
+  const doiFromHref = h => {
+    if (!h) return "";
+    let m = h.match(/^https?:\/\/(?:dx\.)?doi\.org\/(10\.[^?#\s]+)/) ||
+            h.match(/springer\.com\/(?:article|chapter)\/(10\.\d{4,9}\/[^?#\s]+)/) ||
+            h.match(/wiley\.com\/doi\/(?:e?pdf\/|full\/|abs\/)?(10\.\d{4,9}\/[^?#\s]+)/) ||
+            h.match(/projecteuclid\.org\/.*\/(10\.1214\/[^/?#]+?)(?:\.full|\.short)?(?:[?#]|$)/);
+    return m ? decodeURIComponent(m[1]) : "";
+  };
+  const headingOf = el => {
+    for (let n = el; n && n.tagName !== "MAIN" && n !== document.body; n = n.parentElement) {
+      for (let p = n.previousElementSibling; p; p = p.previousElementSibling) {
+        if (/^H[1-4]$/.test(p.tagName)) return p.textContent.toLowerCase();
+      }
+    }
+    return "";
+  };
+  const field = (k, v) => v ? `  ${k.padEnd(9)} = {${v}},\n` : "";
+
+  function buildBib(host, kind, vol) {
+    const nodes = [...host.childNodes];
+    const br = nodes.findIndex(n => n.nodeName === "BR");
+    const authorsTxt = clean(nodes.slice(0, br < 0 ? nodes.length : br).map(n => n.textContent).join(""));
+    const em = host.querySelector("em");
+    const title = em ? clean(em.textContent) : "";
+    let venue = vol ? vol.venue : "", after = "";
+    if (!vol) {
+      const st = [...host.querySelectorAll("strong")].find(s => !em || (em.compareDocumentPosition(s) & 4));
+      if (st) {
+        venue = clean(st.textContent);
+        const idx = nodes.findIndex(n => n === st || n.contains(st));
+        after = clean(nodes.slice(idx + 1).map(n => n.textContent).join(" "));
+      }
+    }
+    const all = after + " " + host.textContent;
+    const year = vol ? vol.year
+      : ((after.match(/\b(19|20)\d{2}\b/) || venue.match(/\b(19|20)\d{2}\b/) || [])[0] || "????");
+    const pg = (host.textContent.match(/pp\.\s*(\d+)\s*[-–]\s*(\d+)/) || []);
+    const pages = pg[1] ? `${pg[1]}--${pg[2]}` : "";
+    const names = parseNames(authorsTxt);
+    const key = ascii((names[0] || "anon").split(",")[0]) + year + ascii(title.split(" ").find(w => w.length > 3) || "x");
+    const mainLink = [...host.querySelectorAll("a")].find(a => MAIN.includes(norm(a)) && a.getAttribute("href"));
+    const href = mainLink ? mainLink.getAttribute("href") : "";
+    const doi = doiFromHref(href);
+    const eds = (after.match(/\(([^)]*editors?)\)/i) || [])[1];
+    let type = { article:"article", incollection:"incollection", inproceedings:"inproceedings", unpublished:"unpublished" }[kind];
+    let out = `@${type}{${key},\n` + field("author", names.map(esc).join(" and ")) + field("title", esc(title));
+    if (type === "article") out += field("journal", esc(venue));
+    else if (type !== "unpublished") out += field("booktitle", esc(venue));
+    if (type === "incollection" && eds) out += field("editor", parseNames(eds.replace(/editors?/i,"")).map(esc).join(" and "));
+    if (type === "unpublished") out += field("note", esc(clean(host.textContent.split("\n").find(l => /accepted|submitted/i.test(l)) || "Manuscript")));
+    out += field("pages", pages) + field("year", year) + field("doi", doi) + (doi ? "" : field("url", href));
+    return out.replace(/,\n$/, "\n") + "}";
+  }
+
+  // ---------- button builders ----------
+  const mk = (cls, icon, label, href) => {
+    const el = document.createElement(href ? "a" : "span");
+    el.className = "pub-btn " + cls + (href ? "" : " disabled");
+    if (href) { el.href = href; } else { el.setAttribute("aria-disabled", "true"); el.title = "Not available"; }
+    el.innerHTML = `<i class="bi ${icon}"></i> ${label}`;
+    return el;
+  };
+  const bibBtn = (bib, doi) => {
+    const b = document.createElement("button");
+    const label = `<i class="bi ${ICON.bib}"></i> BibTeX`;
+    b.type = "button"; b.className = "pub-btn pub-bibtex";
+    b.title = doi ? "Copy BibTeX (checked against doi.org)" : "Copy BibTeX to clipboard";
+    b.innerHTML = label;
+    b.addEventListener("click", async () => {
+      let text = bib, note = "Copied!";
+      if (doi) {
+        b.innerHTML = `<i class="bi bi-hourglass-split"></i> Checking DOI…`;
+        try {
+          const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 6000);
+          const r = await fetch("https://doi.org/" + doi, { headers: { Accept: "application/x-bibtex" }, signal: ctl.signal });
+          clearTimeout(to);
+          if (r.ok) {
+            const key = (bib.match(/^@\w+\{([^,]+),/) || [])[1] || "key";
+            text = (await r.text()).trim().replace(/^(@\w+\{)[^,]+,/, `$1${key},`);
+            note = "Copied (from DOI)";
+          } else note = "Copied (DOI check failed)";
+        } catch { note = "Copied (DOI check failed)"; }
+      }
+      try { await navigator.clipboard.writeText(text); }
+      catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+      b.innerHTML = `<i class="bi bi-check2"></i> ${note}`;
+      setTimeout(() => b.innerHTML = label, 2000);
+    });
+    return b;
+  };
+  const stripBrackets = host => host.childNodes.forEach(n => {
+    if (n.nodeType !== 3) return;
+    n.nodeValue = n.nodeValue.replace(/\s*[-–]?\s*\[+\s*$/, "").replace(/^[\s\[\]\-–]+$/, "");
+  });
+  const getHost = li => li.querySelector(":scope > p, :scope > .pub-text > p") || li;
+  const linkOf = (host, names) => {
+    const a = [...host.querySelectorAll("a")].find(a => names.includes(norm(a)));
+    return a ? { label: clean(a.textContent), href: a.getAttribute("href") || "" } : null;
+  };
+
+  // ---------- main ----------
+  document.querySelectorAll("ol > li, .pub-entry").forEach(li => { try {
+    const head = headingOf(li.matches(".pub-entry") ? li : li.parentElement);
+    const kind = /book chapter/.test(head) ? "incollection" : /proceeding/.test(head) ? "inproceedings"
+               : /submitted/.test(head) ? "unpublished" : "article";
+    
+    // volume with nested papers
+    const ul = li.querySelector(":scope > ul.volume-papers");
+    if (ul) {
+      let host = li.querySelector(":scope > p");
+      if (!host) {                                   // text after the <ul> is not wrapped in <p>: wrap it
+        host = document.createElement("p");
+        [...li.childNodes].filter(n => ul.compareDocumentPosition(n) & 4).forEach(n => host.appendChild(n));
+        li.appendChild(host);
+      }
+      const st = host.querySelector("strong");
+      const vol = { venue: clean(st.textContent), year: (st.textContent.match(/\b(19|20)\d{2}\b/) || ["????"])[0] };
+      ul.querySelectorAll(":scope > li").forEach(pli => {
+        const h = getHost(pli), bib = buildBib(h, "inproceedings", vol);
+        const box = document.createElement("div"); box.className = "pub-links";
+        box.appendChild(bibBtn(bib, "")); h.appendChild(box);
+      });
+      const m = linkOf(host, MAIN); stripBrackets(host);
+      const box = document.createElement("div"); box.className = "pub-links";
+      if (m) box.appendChild(mk("pub-main", ICON.main, m.label, m.href));
+      m && [...host.querySelectorAll("a")].forEach(a => { if (MAIN.includes(norm(a))) a.remove(); });
+      host.appendChild(box);
+      return;
+    }
+
+    const host = getHost(li);
+    const main = linkOf(host, MAIN), pre = linkOf(host, PRE), gh = linkOf(host, ["github"]);
+    const bib = buildBib(host, kind, null);
+    stripBrackets(host);
+    const box = document.createElement("div"); box.className = "pub-links";
+    // a button exists only if the link is in the source; empty href -> greyed out
+    if (main) box.appendChild(mk("pub-main", ICON.main, main.label, main.href));
+    if (pre)  box.appendChild(mk("pub-pre",  ICON.pre,  pre.label,  pre.href));
+    if (gh)   box.appendChild(mk("pub-github", ICON.gh, "GitHub",   gh.href));
+    box.appendChild(bibBtn(bib, doiFromHref(main && main.href)));
+    [...host.querySelectorAll("a")].forEach(a => { if (MAIN.concat(PRE, ["github"]).includes(norm(a))) a.remove(); });
+    host.appendChild(box);
+  } catch (e) { console.warn("pub buttons: skipped an entry", e, li); } });
+});
+</script>
 <section id="publications" class="level3">
 <h3 class="anchored" data-anchor-id="publications">Publications</h3>
-<table width="100%">
-<tbody><tr>
-<td valign="top">
-<strong>Denti, F.</strong>, Balocchi, C., Denti, V., and Capitoli, G.<br> <em>Multiomics Tissue Segmentation via Spatially-Informed Nested Biclustering Methods</em><br> <strong>Biometrics</strong>, 2026 – <a href="https://doi.org/10.1093/biomtc/ujag177">Journal</a> – <a href="../pdf/Poseidon.pdf">Preprint</a> – <a href="https://github.com/fradenti/poseidon-maldi">GitHub</a>
-</td>
-<td width="160" align="right" valign="top">
-<img src="../images/poseidon_logo.png" width="150" alt="Poseidon logo">
-</td>
-</tr>
-<tr>
-<td colspan="2">
-<hr>
-</td>
-</tr>
-<tr>
-<td valign="top">
-D’Angelo, L., <strong>Denti, F.</strong>, Canale, A., and Guindani, M.<br> <em>Decoding Neuronal Ensembles from Spatially-Referenced Calcium Traces: A Bayesian Semiparametric Approach</em><br> <strong>Journal of the American Statistical Association</strong>, 2026 – <a href="">Journal</a> – <a href="https://arxiv.org/pdf/2508.09576v3">Preprint</a> – <a href="https://github.com/laura-dangelo/Bayesian_Clustering_of_Spatially-Referenced_Calcium_Traces">GitHub</a>
-</td>
-<td width="160" align="right" valign="top">
-<img src="../images/SCDC_logo.png" width="150" alt="SCDC logo">
-</td>
-</tr>
-<tr>
-<td colspan="2">
-<hr>
-</td>
-</tr>
-<tr>
-<td valign="top">
-<strong>Denti, F.</strong> and D’Angelo, L.<br> <em><code>sanba</code>: An R Package for Bayesian Clustering of Distributions via Shared Atoms Nested Models</em><br> <strong>Journal of Statistical Software</strong>, provisionally accepted, 2026+ – <a href="">Journal</a> – <a href="../pdf/Manuscript_preprint_Sanba_JSS.pdf">Preprint</a> – <a href="https://github.com/fradenti/sanba">GitHub</a>
-</td>
-<td width="160" align="right" valign="top">
-<img src="../images/sanba.png" width="150" alt="SANBA logo">
-</td>
-</tr>
-</tbody></table>
+<div class="pub-entry">
+<div class="pub-text">
+<p><strong>Denti, F.</strong>, Balocchi, C., Denti, V., and Capitoli, G.<br>
+<em>Multiomics Tissue Segmentation via Spatially-Informed Nested Biclustering Methods</em><br>
+<strong>Biometrics</strong>, 2026 - [<a href="https://doi.org/10.1093/biomtc/ujag177">Journal Article</a> - <a href="../pdf/Poseidon.pdf">Preprint</a> - <a href="https://github.com/fradenti/poseidon-maldi">GitHub</a>]</p>
+</div>
+<p><img class="pub-logo" src="../images/poseidon_logo.png" alt="Poseidon logo"></p>
+</div>
+<div class="pub-entry">
+<div class="pub-text">
+<p>D’Angelo, L., <strong>Denti, F.</strong>, Canale, A., and Guindani, M.<br>
+<em>Decoding Neuronal Ensembles from Spatially-Referenced Calcium Traces: A Bayesian Semiparametric Approach</em><br>
+<strong>Journal of the American Statistical Association</strong>, 2026 - [<a href="https://doi.org/10.1080/01621459.2026.2782015">Journal Article</a> - <a href="https://arxiv.org/pdf/2508.09576v3">Preprint</a> - <a href="https://github.com/laura-dangelo/Bayesian_Clustering_of_Spatially-Referenced_Calcium_Traces">GitHub</a>]</p>
+</div>
+<p><img class="pub-logo" src="../images/SCDC_logo.png" alt="SCDC logo"></p>
+</div>
+<div class="pub-entry">
+<div class="pub-text">
+<p><strong>Denti, F.</strong> and D’Angelo, L.<br>
+<em><code>sanba</code>: An R Package for Bayesian Clustering of Distributions via Shared Atoms Nested Models</em><br>
+<strong>Journal of Statistical Software</strong>, provisionally accepted, 2026+ - [<a href="">Journal Article</a> - <a href="../pdf/Manuscript_preprint_Sanba_JSS.pdf">Preprint</a> - <a href="https://github.com/fradenti/sanba">GitHub</a>]</p>
+</div>
+<p><img class="pub-logo" src="../images/sanba.png" alt="SANBA logo"></p>
+</div>
 
 
 </section>
