@@ -56,6 +56,53 @@ margin:50px 50px;border-radius: 10px;"}
 </div>
 
 ---
+```{=html}
+<style>
+/* colours of the teaching table: light by default, dark when Quarto's dark theme is on */
+:root, body {
+  --t-text:#222;           --t-muted:#6b6b6b;        --t-header:#757575;       --t-label:#757575;
+  --t-border:#eeeeee;      --t-header-border:#d9d9d9; --t-hover:rgba(0,0,0,.04);
+  --t-panel:#fafafa;       --t-panel-border:#e8e8e8;  --t-details-text:#555;
+  --t-chip-bg:#f3f3f3;     --t-chip-fg:#666;
+  --t-input-border:#ddd;   --t-input-bg:transparent;
+  --r1-bg:#eaf2fb; --r1-fg:#315f8a;   /* principal instructor */
+  --r2-bg:#f2edf8; --r2-fg:#70548b;   /* guest lecturer */
+  --r3-bg:#edf5ee; --r3-fg:#4f7655;   /* instructor */
+  --r4-bg:#f3f3f3; --r4-fg:#666666;   /* teaching assistant, tutor, ... */
+}
+body.quarto-dark {
+  --t-text:#e6e8eb;        --t-muted:#a7afbb;         --t-header:#9aa4b2;       --t-label:#9aa4b2;
+  --t-border:rgba(255,255,255,.10); --t-header-border:rgba(255,255,255,.24); --t-hover:rgba(255,255,255,.06);
+  --t-panel:rgba(255,255,255,.05);  --t-panel-border:rgba(255,255,255,.13);  --t-details-text:#cbd3dc;
+  --t-chip-bg:rgba(255,255,255,.10); --t-chip-fg:#c3cad4;
+  --t-input-border:rgba(255,255,255,.28); --t-input-bg:rgba(255,255,255,.06);
+  --r1-bg:rgba(141,180,240,.18); --r1-fg:#a9c8f7;
+  --r2-bg:rgba(196,181,253,.18); --r2-fg:#cfc1f8;
+  --r3-bg:rgba(110,200,140,.18); --r3-fg:#8fdba8;
+  --r4-bg:rgba(255,255,255,.09); --r4-fg:#c3cad4;
+}
+
+.role-badge { display:inline-block; padding:4px 10px; border-radius:999px; font-size:.8rem; font-weight:600; white-space:nowrap; }
+.role-principal  { background:var(--r1-bg); color:var(--r1-fg); }
+.role-guest      { background:var(--r2-bg); color:var(--r2-fg); }
+.role-instructor { background:var(--r3-bg); color:var(--r3-fg); }
+.role-other      { background:var(--r4-bg); color:var(--r4-fg); }
+
+.lang-chip { display:inline-block; padding:3px 7px; border-radius:5px; background:var(--t-chip-bg); color:var(--t-chip-fg);
+  font-size:.72rem; font-weight:650; }
+
+.course-details { margin:0 14px 14px 14px; padding:18px 20px; background:var(--t-panel); border-radius:10px; }
+.cd-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px 28px; }
+.cd-label { display:block; font-size:.72rem; color:var(--t-label); text-transform:uppercase; letter-spacing:.06em; margin-bottom:3px; }
+.cd-value { font-size:.95rem; }
+.cd-note { margin-top:15px; padding-top:13px; border-top:1px solid var(--t-panel-border); color:var(--t-details-text); font-size:.92rem; }
+
+/* search box placeholder and the focus ring follow the theme too */
+#teaching-table input::placeholder { color:var(--t-muted); opacity:.8; }
+#teaching-table input:focus { border-color:var(--t-muted) !important; }
+</style>
+```
+
 ```{r}
 #| echo: false
 #| message: false
@@ -240,39 +287,17 @@ courses <- tribble(
 
 role_badge <- function(role) {
 
-  bg <- if (grepl("Principal", role)) {
-    "#eaf2fb"
+  cls <- if (grepl("Principal", role)) {
+    "role-principal"
   } else if (grepl("Guest", role)) {
-    "#f2edf8"
+    "role-guest"
   } else if (grepl("Instructor", role)) {
-    "#edf5ee"
+    "role-instructor"
   } else {
-    "#f3f3f3"
+    "role-other"
   }
 
-  fg <- if (grepl("Principal", role)) {
-    "#315f8a"
-  } else if (grepl("Guest", role)) {
-    "#70548b"
-  } else if (grepl("Instructor", role)) {
-    "#4f7655"
-  } else {
-    "#666666"
-  }
-
-  div(
-    style = paste0(
-      "display:inline-block;",
-      "padding:4px 10px;",
-      "border-radius:999px;",
-      "background:", bg, ";",
-      "color:", fg, ";",
-      "font-size:0.80rem;",
-      "font-weight:600;",
-      "white-space:nowrap;"
-    ),
-    role
-  )
+  div(class = paste("role-badge", cls), role)
 }
 ```
 
@@ -354,88 +379,26 @@ reactable(
 
     row <- courses[index, ]
 
+    detail_item <- function(label, value) {
+      div(
+        tags$span(class = "cd-label", label),
+        tags$span(class = "cd-value", value)
+      )
+    }
+
     div(
-      style = "
-        margin: 0 14px 14px 14px;
-        padding: 18px 20px;
-        background: #fafafa;
-        border-radius: 10px;
-      ",
+      class = "course-details",
 
       div(
-        style = "
-          display:grid;
-          grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
-          gap:14px 28px;
-        ",
-
-        div(
-          tags$span(
-            style = "
-              display:block;
-              font-size:0.72rem;
-              color:#999;
-              text-transform:uppercase;
-              letter-spacing:0.06em;
-              margin-bottom:3px;
-            ",
-            "Programme"
-          ),
-          tags$span(
-            style = "font-size:0.95rem;",
-            row$program
-          )
-        ),
-
+        class = "cd-grid",
+        detail_item("Programme", row$program),
         if (nzchar(row$hours))
-          div(
-            tags$span(
-              style = "
-                display:block;
-                font-size:0.72rem;
-                color:#999;
-                text-transform:uppercase;
-                letter-spacing:0.06em;
-                margin-bottom:3px;
-              ",
-              "Teaching load"
-            ),
-            tags$span(
-              style = "font-size:0.95rem;",
-              paste0(row$hours, " hours")
-            )
-          ),
-
-        div(
-          tags$span(
-            style = "
-              display:block;
-              font-size:0.72rem;
-              color:#999;
-              text-transform:uppercase;
-              letter-spacing:0.06em;
-              margin-bottom:3px;
-            ",
-            "Language"
-          ),
-          tags$span(
-            style = "font-size:0.95rem;",
-            ifelse(row$language == "ENG", "English", "Italian")
-          )
-        )
+          detail_item("Teaching load", paste0(row$hours, " hours")),
+        detail_item("Language", ifelse(row$language == "ENG", "English", "Italian"))
       ),
 
       if (nzchar(row$details))
-        div(
-          style = "
-            margin-top:15px;
-            padding-top:13px;
-            border-top:1px solid #e8e8e8;
-            color:#555;
-            font-size:0.92rem;
-          ",
-          row$details
-        )
+        div(class = "cd-note", row$details)
     )
   },
 
@@ -459,7 +422,7 @@ reactable(
       name = "Period",
       width = 125,
       style = list(
-        color = "#777",
+        color = "var(--t-muted)",
         fontSize = "0.88rem"
       )
     ),
@@ -508,18 +471,7 @@ reactable(
       width = 60,
       align = "center",
       cell = function(value) {
-        div(
-          style = "
-            display:inline-block;
-            padding:3px 7px;
-            border-radius:5px;
-            background:#f3f3f3;
-            color:#777;
-            font-size:0.72rem;
-            font-weight:650;
-          ",
-          value
-        )
+        div(class = "lang-chip", value)
       }
     ),
 
@@ -527,14 +479,15 @@ reactable(
   ),
 
   theme = reactableTheme(
-    color = "#222",
+    color = "var(--t-text)",
     backgroundColor = "transparent",
-    borderColor = "#eeeeee",
+    borderColor = "var(--t-border)",
+    highlightColor = "var(--t-hover)",
 
     headerStyle = list(
       background = "transparent",
-      borderBottom = "1px solid #d9d9d9",
-      color = "#888",
+      borderBottom = "1px solid var(--t-header-border)",
+      color = "var(--t-header)",
       fontSize = "0.74rem",
       fontWeight = 600,
       textTransform = "uppercase",
@@ -542,19 +495,25 @@ reactable(
     ),
 
     rowStyle = list(
-      borderBottom = "1px solid #eeeeee"
+      borderBottom = "1px solid var(--t-border)"
     ),
 
     cellPadding = "14px 12px",
 
     searchInputStyle = list(
       width = "250px",
-      border = "1px solid #dddddd",
+      border = "1px solid var(--t-input-border)",
       borderRadius = "20px",
       padding = "7px 14px",
       fontSize = "0.88rem",
-      outline = "none"
-    )
+      outline = "none",
+      color = "var(--t-text)",
+      backgroundColor = "var(--t-input-bg)"
+    ),
+
+    paginationStyle = list(color = "var(--t-muted)"),
+    pageButtonHoverStyle = list(backgroundColor = "var(--t-hover)"),
+    pageButtonCurrentStyle = list(backgroundColor = "var(--t-hover)", color = "var(--t-text)")
   ),
 
   language = reactableLang(
@@ -564,10 +523,4 @@ reactable(
     pageNext = "›"
   )
 )
-
-defaultSorted = list(
-  year_order = "desc",
-  period_order = "desc"
-)
 ```
-
