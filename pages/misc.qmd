@@ -124,13 +124,13 @@ Skinny half-assed English country singer</em>&quot; <br>Try This at Home, Frank 
 <div class="rev-summary"></div>
 
 <div class="rev-cloud">
-<span class="rev one"><span class="rev-j">Advances in Data Analysis and Classification</span><span class="rev-n">1</span></span>
+<span class="rev one"><span class="rev-j">Advances in Data Analysis and Classification (ADAC)</span><span class="rev-n">1</span></span>
 <span class="rev one"><span class="rev-j">Advances in Statistical Analysis (AStA)</span><span class="rev-n">1</span></span>
 <span class="rev"><span class="rev-j">Annals of Applied Statistics (AOAS)</span><span class="rev-n">4</span></span>
 <span class="rev one"><span class="rev-j">Artificial Intelligence in Medicine</span><span class="rev-n">1</span></span>
 <span class="rev"><span class="rev-j">Bayesian Analysis (BA)</span><span class="rev-n">5</span></span>
 <span class="rev one"><span class="rev-j">Biometrical Journal</span><span class="rev-n">1</span></span>
-<span class="rev"><span class="rev-j">Biometrics</span><span class="rev-n">3</span></span>
+<span class="rev"><span class="rev-j">Biometrics</span><span class="rev-n">4</span></span>
 <span class="rev one"><span class="rev-j">Biostatistics</span><span class="rev-n">1</span></span>
 <span class="rev one"><span class="rev-j">Communications in Statistics</span><span class="rev-n">1</span></span>
 <span class="rev"><span class="rev-j">Computational Statistics &amp; Data Analysis (CSDA)</span><span class="rev-n">2</span></span>
