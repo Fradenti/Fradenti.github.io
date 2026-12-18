@@ -74,6 +74,8 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../site_libs/kePrint-0.0.1/kePrint.js"></script>
+<link href="../site_libs/lightable-0.0.1/lightable.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="../styles.css">
@@ -303,7 +305,8 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#service-to-profession-and-affiliations" id="toc-service-to-profession-and-affiliations" class="nav-link active" data-scroll-target="#service-to-profession-and-affiliations">Service to Profession and Affiliations</a></li>
+  <li><a href="#software" id="toc-software" class="nav-link active" data-scroll-target="#software">Software</a></li>
+  <li><a href="#service-to-profession-and-affiliations" id="toc-service-to-profession-and-affiliations" class="nav-link" data-scroll-target="#service-to-profession-and-affiliations">Service to Profession and Affiliations</a></li>
   </ul>
 </nav>
 </nav>
@@ -334,117 +337,214 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<style>
-:root, body { --h-acc:#2c4878; --h-line:rgba(128,128,128,.35); --h-card:rgba(128,128,128,.10); }
-body.quarto-dark { --h-acc:#8db4f0; --h-line:rgba(160,160,160,.35); --h-card:rgba(160,160,160,.14); }
-
-/* ---------- opening: picture + quote ---------- */
-.misc-top { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:2rem; align-items:center; margin:1rem 0 2rem; }
-.misc-top img { width:100%; border-radius:12px; display:block; margin:0; }
-.misc-quote { border-right:4px solid var(--h-acc); padding:.2rem 1.1rem .2rem 0; text-align:right; font-size:.95rem; line-height:1.55; }
-.misc-quote p { margin:0; }
-
-/* ---------- software ---------- */
-.misc-sub { font-size:.78rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--h-acc); margin:1.6rem 0 .2rem; }
-.pkg { display:flex; flex-wrap:wrap; gap:.6rem 2rem; align-items:center; justify-content:space-between; padding:.9rem 0; border-bottom:1px solid var(--h-line); }
-.pkg-name { font-family:SFMono-Regular,Consolas,"Liberation Mono",monospace; font-size:1.25rem; font-weight:700; color:var(--h-acc); }
-.pkg-type { font-size:.72rem; padding:.05rem .55rem; border-radius:999px; background:var(--h-card); margin-left:.4rem; vertical-align:middle; }
-.pkg-with { font-size:.88rem; opacity:.85; margin-top:.15rem; }
-.pkg-side { display:flex; flex-direction:column; align-items:flex-end; gap:.45rem; }
-.misc-btns { display:flex; flex-wrap:wrap; gap:.4rem; justify-content:flex-end; align-items:center; }
-.pkg-stats { display:flex; flex-wrap:wrap; gap:.4rem; justify-content:flex-end; }
-.pkg-stats:empty { display:none; }
-.stat { font-size:.78rem; padding:.15rem .65rem; border-radius:999px; background:var(--h-card); white-space:nowrap; }
-.stat b { color:var(--h-acc); }
-.misc-btn { display:inline-flex; align-items:center; gap:.35rem; padding:.15rem .75rem; border-radius:999px; border:1px solid var(--h-acc);
-  color:var(--h-acc) !important; font-size:.82rem; text-decoration:none !important; transition:all .15s ease; }
-.misc-btn:hover { background:var(--h-acc); color:#fff !important; transform:translateY(-1px); }
-body.quarto-dark .misc-btn:hover { color:#14181f !important; }
-.misc-banner { width:100%; height:auto; border-radius:14px; margin:2.5rem 0 1rem; display:block; }
-@media (max-width:640px) { .misc-top { grid-template-columns:1fr; } .pkg-side { align-items:flex-start; } .misc-btns, .pkg-stats { justify-content:flex-start; } }
-
-/* ---------- reviewer cloud ---------- */
-.rev-summary { margin:.3rem 0 1rem; opacity:.85; }
-.rev-summary b { color:var(--h-acc); font-size:1.15rem; }
-.rev-cloud { display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:1.4rem; }
-.rev { display:inline-flex; align-items:baseline; gap:.4rem; padding:.18rem .75rem; border:1px solid var(--h-line); border-radius:999px; font-size:.84rem; line-height:1.4; transition:background .15s; }
-.rev:hover { background:var(--h-card); }
-.rev-n { font-size:.74rem; font-weight:700; color:var(--h-acc); }
-.rev-n::before { content:"\00d7"; margin-right:.05rem; }
-.rev.one .rev-n { display:none; }
-.rev-extra { margin-top:.5rem; }
-
-/* ---------- "other" list ---------- */
-.svc-list ul { list-style:none; padding:0; margin:.6rem 0 1rem; }
-.svc-list li { padding:.65rem 0; border-bottom:1px solid var(--h-line); margin:0; }
-.svc-list li:last-child { border-bottom:0; }
-.svc-list li > p { display:flex; gap:.9rem; align-items:center; margin:0; }       /* Quarto wraps loose list items in <p> */
-.svc-list li > p > i:first-child { flex:0 0 2.2rem; width:2.2rem; height:2.2rem; display:flex; align-items:center; justify-content:center;
-  border-radius:50%; background:var(--h-card); color:var(--h-acc); font-size:1.05rem; }
-</style>
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-  /* live package stats (CRAN downloads via cranlogs, last commit via GitHub API); silently skipped if unreachable */
-  const fmt = n => n.toLocaleString("en-US");
-  const ago = d => { const days = Math.floor((Date.now() - new Date(d)) / 864e5);
-    return days < 1 ? "today" : days < 31 ? days + " d ago" : days < 365 ? Math.floor(days/30) + " mo ago" : Math.floor(days/365) + " y ago"; };
-  const get = async u => { const k = "st:" + u; try { const c = sessionStorage.getItem(k); if (c) return JSON.parse(c); } catch(e){}
-    const r = await fetch(u); if (!r.ok) throw 0; const j = await r.json(); try { sessionStorage.setItem(k, JSON.stringify(j)); } catch(e){} return j; };
-  const today = new Date().toISOString().slice(0,10);
-  document.querySelectorAll(".pkg-stats").forEach(async el => {
-    const add = h => el.insertAdjacentHTML("beforeend", `<span class="stat">${h}</span>`);
-    const cran = el.dataset.cran, gh = el.dataset.gh;
-    if (cran) {
-      try { const m = await get(`https://cranlogs.r-pkg.org/downloads/total/last-month/${cran}`); add(`<i class="bi bi-download"></i> <b>${fmt(m[0].downloads)}</b> last month`); } catch(e){}
-      try { const t = await get(`https://cranlogs.r-pkg.org/downloads/total/2012-10-01:${today}/${cran}`); add(`<b>${fmt(t[0].downloads)}</b> total`); } catch(e){}
-    }
-    if (gh) {
-      try { const c = await get(`https://api.github.com/repos/${gh}/commits?per_page=1`); add(`<i class="bi bi-clock-history"></i> updated <b>${ago(c[0].commit.committer.date)}</b>`); } catch(e){}
-    }
-  });
-  const cloud = document.querySelector(".rev-cloud"), sum = document.querySelector(".rev-summary");
-  if (!cloud || !sum) return;
-  const n = cloud.querySelectorAll(".rev").length;
-  const tot = [...cloud.querySelectorAll(".rev-n")].reduce((a, e) => a + (parseInt(e.textContent, 10) || 0), 0);
-  sum.innerHTML = `<b>${n}</b> journals &nbsp;&middot;&nbsp; <b>${tot}</b> reviews`;
-});
-</script>
-<div class="misc-top">
-<img src="../images/sanluca2.png" alt="">
-<div class="misc-quote">
+<div class="columns">
+<div class="column" style="width:57.5%;">
+<p><img src="../images/sanluca2.png" class="img-fluid" style="float: left;vertical-align:middle; margin:10px 20px;border-radius: 10px;"></p>
+</div><div class="column" style="width:5%;">
+<!-- empty column to create gap -->
+</div><div class="column" style="width:37.5%;">
+<div style="text-align: right">
 <p>
-"<em>Because there’s no such thing as rock stars<br> There’s just people who play music<br> And some of them are just like us<br> And some of them are dicks<br> So quick, turn off your stereo<br> Pick up that pen and paper<br> You could do much better than some<br> Skinny half-assed English country singer</em>" <br>Try This at Home, Frank Turner
+"<em> Because there’s no such thing as rock stars<br> There’s just people who play music<br> And some of them are just like us<br> And some of them are dicks<br> So quick, turn off your stereo<br> Pick up that pen and paper<br> You could do much better than some<br> Skinny half-assed English country singer</em>" <br>Try This at Home, Frank Turner
 </p>
 </div>
 </div>
+</div>
+<p><br></p>
+<section id="software" class="level2">
+<h2 class="anchored" data-anchor-id="software">Software</h2>
+<section id="on-cran" class="level4">
+<h4 class="anchored" data-anchor-id="on-cran">On CRAN</h4>
+<ul>
+<li><p><strong>sanba</strong> - R package - In collaboration with L. D’Angelo<br>
+<!--[![CRAN](https://www.r-pkg.org/badges/version/sanba)](https://www.r-pkg.org/pkg/sanba)--> <a href="https://www.r-pkg.org/pkg/sanba"><img src="https://cranlogs.r-pkg.org/badges/sanba?color=brightgreen.png" class="img-fluid" alt="Downloads (monthly)"></a> <a href="https://www.r-pkg.org/pkg/sanba"><img src="https://cranlogs.r-pkg.org/badges/grand-total/sanba?color=brightgreen.png" class="img-fluid" alt="Downloads (total)"></a> <a href="https://github.com/Fradenti/sanba"><img src="https://img.shields.io/badge/%20-GitHub%20repository-blue?logo=github&amp;color=black.png" class="img-fluid" alt="Static Badge"></a> <a href="https://github.com/fradenti/sanba"><img src="https://img.shields.io/github/last-commit/fradenti/sanba.png" class="img-fluid" alt="Last Commit"></a></p></li>
+<li><p><strong>SANvi</strong> - R package - In collaboration with L. D’Angelo<br>
+<!--[![CRAN](https://www.r-pkg.org/badges/version/SANvi)](https://www.r-pkg.org/pkg/SANvi)--> <a href="https://www.r-pkg.org/pkg/SANvi"><img src="https://cranlogs.r-pkg.org/badges/SANvi?color=brightgreen.png" class="img-fluid" alt="Downloads (monthly)"></a> <a href="https://www.r-pkg.org/pkg/SANvi"><img src="https://cranlogs.r-pkg.org/badges/grand-total/SANvi?color=brightgreen.png" class="img-fluid" alt="Downloads (total)"></a> <a href="https://github.com/Fradenti/SANvi"><img src="https://img.shields.io/badge/%20-GitHub%20repository-blue?logo=github&amp;color=black.png" class="img-fluid" alt="Static Badge"></a> <a href="https://github.com/fradenti/SANvi"><img src="https://img.shields.io/github/last-commit/fradenti/SANvi.png" class="img-fluid" alt="Last Commit"></a></p></li>
+<li><p><strong>SANple</strong> - R package - In collaboration with L. D’Angelo<br>
+<!--[![CRAN](https://www.r-pkg.org/badges/version/SANple)](https://www.r-pkg.org/pkg/SANple)--> <a href="https://www.r-pkg.org/pkg/SANple"><img src="https://cranlogs.r-pkg.org/badges/SANple?color=brightgreen.png" class="img-fluid" alt="Downloads (monthly)"></a> <a href="https://www.r-pkg.org/pkg/SANple"><img src="https://cranlogs.r-pkg.org/badges/grand-total/SANple?color=brightgreen.png" class="img-fluid" alt="Downloads (total)"></a> <a href="https://github.com/laura-dangelo/SANple"><img src="https://img.shields.io/badge/%20-GitHub%20repository-blue?logo=github&amp;color=black.png" class="img-fluid" alt="Static Badge"></a> <a href="https://github.com/laura-dangelo/SANple"><img src="https://img.shields.io/github/last-commit/laura-dangelo/SANple.png" class="img-fluid" alt="Last Commit"></a></p></li>
+<li><p><strong>intRinsic</strong> - R package - In collaboration with A. Gilardi<br>
+<!--[![CRAN](https://www.r-pkg.org/badges/version/intRinsic)](https://cran.r-project.org/package=intRinsic)--> <a href="https://www.r-pkg.org/pkg/intRinsic"><img src="https://cranlogs.r-pkg.org/badges/intRinsic?color=brightgreen.png" class="img-fluid" alt="Downloads (monthly)"></a> <a href="https://www.r-pkg.org/pkg/intRinsic"><img src="https://cranlogs.r-pkg.org/badges/grand-total/intRinsic?color=brightgreen.png" class="img-fluid" alt="Downloads (total)"></a> <a href="&amp;link=https://github.com/Fradenti/intRinsic"><img src="https://img.shields.io/badge/%20-GitHub%20repository-blue?logo=github&amp;color=black.png" class="img-fluid" alt="Static Badge"></a> <a href="https://github.com/fradenti/intRinsic"><img src="https://img.shields.io/github/last-commit/fradenti/intRinsic.png" class="img-fluid" alt="Last Commit"></a></p></li>
+</ul>
+</section>
+<section id="on-github" class="level4">
+<h4 class="anchored" data-anchor-id="on-github">On GitHub</h4>
+<!--
+* **SANba** - R package - In collaboration with L. D'Angelo  
+[![Static Badge](https://img.shields.io/badge/%20-GitHub%20repository-blue?logo=github&color=black)](link=https://github.com/Fradenti/SANba)
+<br>
+-->
+<ul>
+<li><strong>Brand</strong> - R package - In collaboration with A. Cappozzo<br>
+<a href="https://github.com/Fradenti/Brand"><img src="https://img.shields.io/badge/%20-GitHub%20repository-blue?logo=github&amp;color=black.png" class="img-fluid" alt="Static Badge"></a> <br></li>
+</ul>
+<hr>
+<div class="columns">
+<div class="column" style="width:90%;">
+<p><img src="../images/f2.jpeg" class="img-fluid" style="float: left;vertical-align:middle; margin:10px 20px;border-radius: 50px;"></p>
+</div>
+</div>
+</section>
+</section>
 <section id="service-to-profession-and-affiliations" class="level2">
 <h2 class="anchored" data-anchor-id="service-to-profession-and-affiliations">Service to Profession and Affiliations</h2>
 <div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Editorial roles and other</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Reviewer for (alphabetical order)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Software</a></li></ul>
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Reviewer for (alphabetical order)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Other</a></li></ul>
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
-<div class="svc-list">
-<ul>
-<li><p><i class="bi bi-journal-text"></i> <span>Associate Editor for <em>Statistical Methods &amp; Applications</em> (SMA) since January 2026</span></p></li>
-<li><p><i class="bi bi-journal-text"></i> <span>Associate Editor for <em>Computational Statistics &amp; Data Analysis</em> (CSDA) since May 2026</span></p></li>
-<li><p><i class="bi bi-journal-richtext"></i> <span>Editor of the <a href="https://bayesian.org/resources/bulletin/">ISBA bulletin</a> since 2024</span></p></li>
-<li><p><i class="bi bi-newspaper"></i> <span>Associate Editor for the <a href="https://bayesian.org/resources/bulletin/">ISBA bulletin</a> - <em>News of the World</em> section from 2019 to 2024</span></p></li>
-<li><p><i class="bi bi-book"></i> <span>Editor of the Springer Volume of Conference Proceedings (IFCS 2026) <a href="https://link.springer.com/book/10.1007/978-3-032-32009-4">Navigating Complexity: Statistical Methods, Data Analysis, and Machine Learning for Actionable Insights</a></span></p></li>
-<li><p><i class="bi bi-people"></i> <span>Member of <a href="https://bayesian.org">ISBA</a>, <a href="https://j-isba.github.io">j-ISBA</a>, and <a href="https://bnp-isba.github.io">BNP-ISBA</a></span></p></li>
-<li><p><i class="bi bi-diagram-3"></i> <span>Member of <a href="https://midas.mat.uc.cl/network/">Complex Data Modeling Research Network</a></span></p></li>
-<li><p><i class="bi bi-heart"></i> <span><a href="http://www.compagniameteor.it/">My second family (in italian)</a></span></p></li>
-</ul>
+<!--
+Advances in Statistical Analysis (AStA, 1) --- Bayesian Analysis (BA, 3) --- Biometrics (2) --- Computational Statistics \& Data Analysis (CSDA, 2) --- International Statistical Review (3) ---  Italian Journal of Applied Statistics (1) --- Journal of the American Statistical Association (JASA - A&CS, 1) --- Journal of Computational and Graphical Statistics (JCGS, 1) --- Journal of Statistical Software (JSS, 2) --- Journal of the Royal Statistical Society - Series B (JRSS-B ,1) --- Pattern Recognition (1) --- Statistics and Computing (2) --- Statistical Methods and Applications (SMA, 2) --- Statistical Science (2) --- Technometrics (1) --- 2021 SBSS Student Paper Competition     
+-->
+<div class="cell">
+<div class="cell-output-display">
+<table class="table caption-top table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">Journal</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th"># Reviews</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Advances in Data Analysis and Classification</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Advances in Statistical Analysis (AStA)</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Annals of Applied Statistics (AOAS)</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Artificial Intelligence in Medicine</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Bayesian Analysis (BA)</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Biometrical Journal</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Biometrics</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Biostatistics</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Communications in Statistics</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Computational Statistics &amp; Data Analysis (CSDA)</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Econometrics and Statistics</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Environmetrics</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Genome Biology</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">IIIE - TETCI</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">International Statistical Review</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">International Journal of Data Science and Analytics</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Italian Journal of Applied Statistics</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Journal of the American Statistical Association (JASA)</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Journal of Computational and Graphical Statistics (JCGS)</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Journal of Statistical Planning and Inference (JSPI)</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Journal of Statistical Software (JSS)</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Journal of the Royal Statistical Society - Series B (JRSS-B)</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Journal of the Royal Statistical Society - Series C (JRSS-C)</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Pattern Recognition</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Population Health Metrics</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Statistica Applicata</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Statistical Methods and Applications (SMAP)</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Statistical Science</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Statistics and Computing</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Statistics and Probability Letters</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Statistics in Medicine</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Technometrics</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">The American Statistician</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Transactions on Machine Learning Research (TMLR)</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
 </div>
-</div>
-<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
-<div class="rev-summary">
-
-</div>
-<div class="rev-cloud">
-<p><span class="rev one"><span class="rev-j">Advances in Data Analysis and Classification</span><span class="rev-n">1</span></span> <span class="rev one"><span class="rev-j">Advances in Statistical Analysis (AStA)</span><span class="rev-n">1</span></span> <span class="rev"><span class="rev-j">Annals of Applied Statistics (AOAS)</span><span class="rev-n">4</span></span> <span class="rev one"><span class="rev-j">Artificial Intelligence in Medicine</span><span class="rev-n">1</span></span> <span class="rev"><span class="rev-j">Bayesian Analysis (BA)</span><span class="rev-n">5</span></span> <span class="rev one"><span class="rev-j">Biometrical Journal</span><span class="rev-n">1</span></span> <span class="rev"><span class="rev-j">Biometrics</span><span class="rev-n">3</span></span> <span class="rev one"><span class="rev-j">Biostatistics</span><span class="rev-n">1</span></span> <span class="rev one"><span class="rev-j">Communications in Statistics</span><span class="rev-n">1</span></span> <span class="rev"><span class="rev-j">Computational Statistics &amp; Data Analysis (CSDA)</span><span class="rev-n">2</span></span> <span class="rev"><span class="rev-j">Econometrics and Statistics</span><span class="rev-n">2</span></span> <span class="rev one"><span class="rev-j">Environmetrics</span><span class="rev-n">1</span></span> <span class="rev one"><span class="rev-j">Genome Biology</span><span class="rev-n">1</span></span> <span class="rev one"><span class="rev-j">IEEE - TETCI</span><span class="rev-n">1</span></span> <span class="rev one"><span class="rev-j">International Journal of Data Science and Analytics</span><span class="rev-n">1</span></span> <span class="rev"><span class="rev-j">International Statistical Review</span><span class="rev-n">3</span></span> <span class="rev one"><span class="rev-j">Italian Journal of Applied Statistics</span><span class="rev-n">1</span></span> <span class="rev one"><span class="rev-j">Journal of Computational and Graphical Statistics (JCGS)</span><span class="rev-n">1</span></span> <span class="rev one"><span class="rev-j">Journal of Statistical Planning and Inference (JSPI)</span><span class="rev-n">1</span></span> <span class="rev"><span class="rev-j">Journal of Statistical Software (JSS)</span><span class="rev-n">3</span></span> <span class="rev"><span class="rev-j">Journal of the American Statistical Association (JASA)</span><span class="rev-n">3</span></span> <span class="rev one"><span class="rev-j">Journal of the Royal Statistical Society - Series B (JRSS-B)</span><span class="rev-n">1</span></span> <span class="rev one"><span class="rev-j">Journal of the Royal Statistical Society - Series C (JRSS-C)</span><span class="rev-n">1</span></span> <span class="rev"><span class="rev-j">Pattern Recognition</span><span class="rev-n">2</span></span> <span class="rev one"><span class="rev-j">Population Health Metrics</span><span class="rev-n">1</span></span> <span class="rev one"><span class="rev-j">Statistica Applicata</span><span class="rev-n">1</span></span> <span class="rev"><span class="rev-j">Statistical Methods and Applications (SMAP)</span><span class="rev-n">5</span></span> <span class="rev"><span class="rev-j">Statistical Science</span><span class="rev-n">2</span></span> <span class="rev"><span class="rev-j">Statistics and Computing</span><span class="rev-n">5</span></span> <span class="rev one"><span class="rev-j">Statistics and Probability Letters</span><span class="rev-n">1</span></span> <span class="rev one"><span class="rev-j">Statistics in Medicine</span><span class="rev-n">1</span></span> <span class="rev one"><span class="rev-j">Technometrics</span><span class="rev-n">1</span></span> <span class="rev one"><span class="rev-j">The American Statistician</span><span class="rev-n">1</span></span> <span class="rev one"><span class="rev-j">Transactions on Machine Learning Research (TMLR)</span><span class="rev-n">1</span></span></p>
 </div>
 <p>Also reviewer for</p>
-<div class="rev-extra">
 <ul>
 <li><em>2021 SBSS Student Paper Competition</em>,<br>
 </li>
@@ -453,102 +553,18 @@ document.addEventListener("DOMContentLoaded", () => {
 <li><em>2024 ASA-SBSS Student Paper Competition</em>.</li>
 </ul>
 </div>
-</div>
-<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
-<div class="misc-sub">
-On CRAN
-</div>
-<div class="pkg">
-<div class="pkg-main">
-<span class="pkg-name">sanba</span> <span class="pkg-type">R package</span>
-<div class="pkg-with">
-In collaboration with L. D’Angelo
-</div>
-</div>
-<div class="pkg-side">
-<div class="misc-btns">
-<a class="misc-btn" href="https://cran.r-project.org/package=sanba"><i class="bi bi-box-seam"></i> CRAN</a><a class="misc-btn gh" href="https://github.com/Fradenti/sanba"><i class="bi bi-github"></i> GitHub</a>
-</div>
-<div class="pkg-stats" data-cran="sanba" data-gh="Fradenti/sanba">
-
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<ul>
+<li><p>Editor of the <a href="https://bayesian.org/resources/bulletin/">ISBA bulletin</a> from 2024</p></li>
+<li><p>Associate Editor for the <a href="https://bayesian.org/resources/bulletin/">ISBA bulletin</a> - <em>News of the World</em> section from 2019 to 2024</p></li>
+<li><p>Editor of the Springer Volume of Conference Proceedings (IFCS 2026) <a href="https://link.springer.com/book/10.1007/978-3-032-32009-4">Navigating ComplexityStatistical Methods, Data Analysis, and Machine Learning for Actionable Insights</a></p></li>
+<li><p>Member of <a href="https://bayesian.org">ISBA</a>, <a href="https://j-isba.github.io">j-ISBA</a>, and <a href="https://bnp-isba.github.io">BNP-ISBA</a></p></li>
+<li><p>Member of <a href="https://midas.mat.uc.cl/network/">Complex Data Modeling Research Network</a></p></li>
+<li><p><a href="http://www.compagniameteor.it/">My second family (in italian)</a></p></li>
+</ul>
 </div>
 </div>
 </div>
-<div class="pkg">
-<div class="pkg-main">
-<span class="pkg-name">SANvi</span> <span class="pkg-type">R package</span>
-<div class="pkg-with">
-In collaboration with L. D’Angelo
-</div>
-</div>
-<div class="pkg-side">
-<div class="misc-btns">
-<a class="misc-btn" href="https://cran.r-project.org/package=SANvi"><i class="bi bi-box-seam"></i> CRAN</a><a class="misc-btn gh" href="https://github.com/Fradenti/SANvi"><i class="bi bi-github"></i> GitHub</a>
-</div>
-<div class="pkg-stats" data-cran="SANvi" data-gh="Fradenti/SANvi">
-
-</div>
-</div>
-</div>
-<div class="pkg">
-<div class="pkg-main">
-<span class="pkg-name">SANple</span> <span class="pkg-type">R package</span>
-<div class="pkg-with">
-In collaboration with L. D’Angelo
-</div>
-</div>
-<div class="pkg-side">
-<div class="misc-btns">
-<a class="misc-btn" href="https://cran.r-project.org/package=SANple"><i class="bi bi-box-seam"></i> CRAN</a><a class="misc-btn gh" href="https://github.com/laura-dangelo/SANple"><i class="bi bi-github"></i> GitHub</a>
-</div>
-<div class="pkg-stats" data-cran="SANple" data-gh="laura-dangelo/SANple">
-
-</div>
-</div>
-</div>
-<div class="pkg">
-<div class="pkg-main">
-<span class="pkg-name">intRinsic</span> <span class="pkg-type">R package</span>
-<div class="pkg-with">
-In collaboration with A. Gilardi
-</div>
-</div>
-<div class="pkg-side">
-<div class="misc-btns">
-<a class="misc-btn" href="https://cran.r-project.org/package=intRinsic"><i class="bi bi-box-seam"></i> CRAN</a><a class="misc-btn gh" href="https://github.com/Fradenti/intRinsic"><i class="bi bi-github"></i> GitHub</a>
-</div>
-<div class="pkg-stats" data-cran="intRinsic" data-gh="Fradenti/intRinsic">
-
-</div>
-</div>
-</div>
-<div class="misc-sub">
-On GitHub
-</div>
-<!--
-SANba - R package - In collaboration with L. D'Angelo
-https://github.com/Fradenti/SANba
--->
-<div class="pkg">
-<div class="pkg-main">
-<span class="pkg-name">Brand</span> <span class="pkg-type">R package</span>
-<div class="pkg-with">
-In collaboration with A. Cappozzo
-</div>
-</div>
-<div class="pkg-side">
-<div class="misc-btns">
-<a class="misc-btn gh" href="https://github.com/Fradenti/Brand"><i class="bi bi-github"></i> GitHub</a>
-</div>
-<div class="pkg-stats" data-gh="Fradenti/Brand">
-
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<p><img class="misc-banner" src="../images/f2.jpeg" alt=""></p>
 
 
 </section>
