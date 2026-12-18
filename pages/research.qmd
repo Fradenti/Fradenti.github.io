@@ -550,6 +550,12 @@ in A. Pollice, N. Salvati, & F. Schirripa Spagnolo (editors), **Book of Short Pa
 *`sanba`: An R Package for Bayesian Clustering of Distributions via Shared Atoms Nested Models*  
 Provisionally accepted in the **Journal of Statistical Software**, 2026+ - [[Preprint](../pdf/Manuscript_preprint_Sanba_JSS.pdf) - [GitHub](https://github.com/fradenti/sanba)]
 
+
+<li>  Fasano, A., **Denti, F.**, and Pozza, F.    
+*Expectation Propagation for Multivariate Student-$t$ Probabilities via Dual Hierarchical Probit Representation*  
+Under review, 2026+ [[GitHub](https://github.com/fradenti/dual-pmvt)]
+
+
 </ol>
 
 :::: {.columns}

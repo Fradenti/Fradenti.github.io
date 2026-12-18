@@ -24,10 +24,10 @@ website:
         href: pages/misc.qmd
 format:
   html:
-    theme: 
-      light: flatly
-      dark: darkly
-    css: 
+    theme:
+      light: [flatly, theme-light.scss]
+      dark: [darkly, theme-dark.scss]
+    css:
       - styles.css
       - https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.5/font/bootstrap-icons.min.css
     grid:
@@ -35,8 +35,6 @@ format:
       body-width: 1000px
       margin-width: 100px
       gutter-width: 1.5rem
-#    grid:
-#      sidebar-width: 10px
     toc: true
     toc-location: left
 

@@ -44,9 +44,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-2470e1fdc04c69a178e641a3086c2d23.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-29418f1594eda97e5de65bbe5e095ad3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-2470e1fdc04c69a178e641a3086c2d23.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-e83d665f1dafedbbdf3080e1f95bfca9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-7d4530954498e086dfab884c50c701ad.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-e83d665f1dafedbbdf3080e1f95bfca9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -298,28 +298,13 @@ ul.task-list li input[type="checkbox"] {
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
-    <nav id="TOC" role="doc-toc" class="toc-active">
-    <h2 id="toc-title">On this page</h2>
-   
-  <ul>
-  <li><a href="#about-the-academic-me" id="toc-about-the-academic-me" class="nav-link active" data-scroll-target="#about-the-academic-me">About (the academic) me</a>
-  <ul class="collapse">
-  <li><a href="#news" id="toc-news" class="nav-link" data-scroll-target="#news">News</a></li>
-  </ul></li>
-  <li><a href="#upcoming-talks-schools-and-conferences" id="toc-upcoming-talks-schools-and-conferences" class="nav-link" data-scroll-target="#upcoming-talks-schools-and-conferences">Upcoming talks, schools, and conferences</a>
-  <ul class="collapse">
-  <li><a href="#contacts" id="toc-contacts" class="nav-link" data-scroll-target="#contacts">Contacts</a></li>
-  </ul></li>
-  </ul>
-</nav>
-</nav>
+  
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
     </div>
 <!-- main -->
-<main class="content column-page-right" id="quarto-document-content">
+<main class="content column-page" id="quarto-document-content">
 
 
 <header id="title-block-header" class="quarto-title-block default">
@@ -329,7 +314,7 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<div class="quarto-title-meta column-page-right">
+<div class="quarto-title-meta column-page">
 
     
   
@@ -344,59 +329,159 @@ ul.task-list li input[type="checkbox"] {
 <link rel="shortcut icon" type="image/x-icon" href="images/favicon.ico">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <p><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"></p>
-<div class="columns">
-<div class="column" style="width:47.5%;">
-<p><img src="images/glicine.jpg" class="img-fluid" style="float: left;vertical-align:middle; margin:10px 20px;border-radius: 10px;"></p>
-</div><div class="column" style="width:5%;">
-<!-- empty column to create gap -->
-</div><div class="column" style="width:47.5%;">
-<div style="text-align: right">
+<style>
+:root, body { --h-acc:#173B6C; --h-acc2:#2b6cb0; --h-line:rgba(128,128,128,.35); --h-card:rgba(128,128,128,.07); }
+body.quarto-dark { --h-acc:#8db4f0; --h-acc2:#5b9bf0; --h-line:rgba(160,160,160,.35); --h-card:rgba(160,160,160,.10); }
+
+/* ---------- two-column layout, photo column stays fixed (sticky) on the left ---------- */
+.home-grid { display:grid; grid-template-columns:260px minmax(0,1fr); gap:2.5rem; align-items:start; margin-top:1rem; }
+.home-side { position:sticky; top:5.5rem; text-align:center; }
+.home-side p { margin:0; }
+.home-photo { width:100%; max-width:240px; aspect-ratio:1/1.1; object-fit:cover; border-radius:18px;
+  box-shadow:0 8px 24px rgba(0,0,0,.22); margin:0 auto .9rem; display:block; }
+.home-name { font-size:1.35rem; font-weight:700; color:var(--h-acc); line-height:1.2; }
+.home-role { font-size:.9rem; opacity:.85; margin:.25rem 0 1rem; line-height:1.35; }
+.home-links { display:flex; flex-direction:column; gap:.45rem; align-items:stretch; }
+.home-links a { display:flex; align-items:center; gap:.55rem; padding:.4rem .9rem; border-radius:999px;
+  border:1px solid var(--h-acc); color:var(--h-acc) !important; text-decoration:none !important;
+  font-size:.88rem; transition:all .15s ease; text-align:left; }
+.home-links a:hover { background:var(--h-acc); color:#fff !important; transform:translateX(3px); }
+body.quarto-dark .home-links a:hover { color:#14181f !important; }
+.home-links i { width:1.1rem; text-align:center; }
+
+.home-main h2, .home-main h3 { color:var(--h-acc); border-bottom:2px solid var(--h-acc); padding-bottom:.25rem; margin-top:2.2rem; }
+.home-main > h2:first-child { margin-top:0; }
+
+.home-chips p { display:flex; flex-wrap:wrap; gap:.4rem; margin:.4rem 0 1rem; }
+.home-chips span { white-space:nowrap; padding:.12rem .75rem; border-radius:999px; font-size:.82rem; background:var(--h-card);
+  border:1px solid var(--h-line); }
+
+/* ---------- news timeline ---------- */
+.home-news ul { list-style:none; margin:1rem 0 0 .4rem; padding:0 0 0 1.4rem; border-left:2px solid var(--h-line); }
+.home-news li { position:relative; margin:0 0 1rem; padding:0; }
+.home-news li::before { content:""; position:absolute; left:-1.4rem; top:.45rem; width:.7rem; height:.7rem; margin-left:-.35rem;
+  border-radius:50%; background:var(--h-acc); box-shadow:0 0 0 3px var(--h-card); }
+.news-date { display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
+  color:var(--h-acc); border:1px solid var(--h-acc); border-radius:999px; padding:.02rem .6rem; margin-right:.45rem; }
+
+/* ---------- recent events ---------- */
+.home-events ul { list-style:none; padding:0; margin:1rem 0; display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:.6rem; }
+.home-events li { display:flex; flex-wrap:wrap; align-items:center; gap:.2rem .5rem; padding:.55rem .8rem; margin:0;
+  border:1px solid var(--h-line); border-left:4px solid var(--h-acc); border-radius:10px; background:var(--h-card); line-height:1.3; }
+.home-events li input { display:none; }
+.ev-month { font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--h-acc); min-width:3.4rem; }
+.ev-place { font-size:.78rem; opacity:.8; }
+.ev-role { margin-left:auto; font-size:.72rem; padding:.02rem .55rem; border-radius:999px; background:var(--h-acc); color:#fff; font-style:normal; }
+body.quarto-dark .ev-role { color:#14181f; }
+
+/* ---------- contacts + map ---------- */
+.home-contact { display:grid; grid-template-columns:minmax(250px,1fr) minmax(0,1.4fr); gap:1.5rem; align-items:stretch; margin-top:1rem; }
+.contact-card { border:1px solid var(--h-line); border-radius:14px; background:var(--h-card); padding:1rem 1.2rem; }
+.contact-card p { margin:.5rem 0; }
+.contact-card i { color:var(--h-acc); width:1.4rem; display:inline-block; }
+.map-wrap { min-height:300px; border-radius:14px; overflow:hidden; border:1px solid var(--h-line); }
+
+/* ---------- quotes ---------- */
+.home-quotes { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,2fr); gap:1.5rem; align-items:center; margin-top:1rem; }
+.home-quotes img { width:100%; border-radius:14px; margin:0; display:block; }
+.quote-card { position:relative; margin:0 0 1rem; padding:1rem 1.3rem; border:1px solid var(--h-line);
+  border-radius:14px; background:var(--h-card); font-size:.92rem; line-height:1.5; }
+.quote-card p { margin:0; }
+
+.home-footer-img { width:100%; max-height:280px; object-fit:cover; border-radius:14px; margin:2rem 0 1rem; display:block; }
+
+@media (max-width: 820px) {
+  .home-grid { grid-template-columns:1fr; gap:1.5rem; }
+  .home-side { position:static; text-align:center; }
+  .home-photo { max-width:160px; aspect-ratio:1/1; }
+  .home-links { flex-direction:column; max-width:320px; margin:0 auto; }
+  .home-quotes img { max-width:260px; }
+  .home-contact, .home-quotes { grid-template-columns:1fr; }
+}
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  // "Recent talks, schools and conferences": split each task-list item into month / place / role chips
+  document.querySelectorAll(".home-events li").forEach(li => {
+    const st = li.querySelector("strong"), em = li.querySelector("em");
+    if (!st || !em) return;
+    const mid = [];
+    for (let n = st.nextSibling; n && n !== em; n = n.nextSibling) mid.push(n.textContent);
+    const txt = mid.join("").replace(/^\s*,\s*/, "").replace(/\s*-\s*$/, "").trim();
+    const k = txt.lastIndexOf(",");
+    const place = k < 0 ? txt : txt.slice(0, k).trim();
+    const month = k < 0 ? "" : txt.slice(k + 1).trim();
+    li.innerHTML = `${month ? `<span class="ev-month">${month}</span>` : ""}<strong>${st.innerHTML}</strong>` +
+                   `${place ? `<span class="ev-place">${place}</span>` : ""}<em class="ev-role">${em.innerHTML}</em>`;
+  });
+});
+</script>
+<div class="home-quotes">
+<img src="images/glicine.jpg" alt="">
+<div>
+<div class="quote-card">
+<div class="quote-body">
 <p>
 "<em>The writer Umberto Eco belongs to that small class of scholars who are encyclopedic, insightful, and nondull. He is the owner of a large personal library (containing thirty thousand books), and separates visitors into two categories: those who react with “Wow! Signore, professore dottore Eco, what a library you have ! How many of these books have you read?” and the others - a very small minority - who get the point that a private library is not an ego-boosting appendage but a research tool.<br> Read books are far less valuable than unread ones.</em>" <br> The Black Swan - N. N. Taleb
 </p>
 </div>
-<hr>
-<div style="text-align: right">
+</div>
+<div class="quote-card">
+<div class="quote-body">
 <p title="I walk among the others, all more or less the same
 And I sing a little of Brunori SAS in my head
 I am also part of this aurea mediocritas.
 And I go looking for averages without variance, a little stability
 It doesn't hurt">
-"<em>Cammino in mezzo agli altri, tutti più o meno uguali<br> E canto nella testa un poco di Brunori SAS<br> Faccio parte anch’io di quest’aurea mediocritas.<br> E vado ricercando medie senza varianza, un pò di stabilità<br> Male non fa</em>"<br> Romastino
+"<em>Cammino in mezzo agli altri, tutti più o meno uguali<br> E canto nella testa un poco di Brunori SAS<br> Faccio parte anch’io di quest’aurea mediocritas.<br> E vado ricercando medie senza varianza, un pò di stabilità<br> Male non fa</em>"<br> <a href="https://open.spotify.com/intl-it/artist/5vP0YUsYp6jlmWm7biCNXu">Romastino</a>
 </p>
 </div>
-<!--
-- [Translation](https://translate.google.com/?sl=auto&tl=en&text=Cammino%20in%20mezzo%20agli%20altri%2C%20tutti%20più%20o%20meno%20uguali%0AE%20canto%20nella%20testa%20un%20poco%20di%20Brunori%20SAS%0AFaccio%20parte%20anch%27io%20di%20quest%27aurea%20mediocritas.%0AE%20vado%20ricercando%20medie%20senza%20varianza%2C%20un%20pò%20di%20stabilità%0AMale%20non%20fa%0A&op=translate)
--->
+</div>
 </div>
 </div>
 <p><br></p>
+<div class="home-grid">
+<div class="home-side">
+<p><img class="home-photo" src="images/fd.jpg" alt="Francesco Denti"></p>
+<div class="home-name">
+Francesco Denti
+</div>
+<div class="home-role">
+Associate Professor<br>Department of Statistics<br>University of Padova
+</div>
+<div class="home-links">
+<p><a href="mailto:francesco.denti@unipd.it"><i class="bi bi-envelope-at"></i> Email address</a> <a href="https://scholar.google.com/citations?user=8WqmGiEAAAAJ&amp;hl=en"><i class="bi bi-google"></i> Google Scholar profile</a> <a href="https://github.com/Fradenti"><i class="bi bi-github"></i> GitHub profile</a> <a href="https://www.linkedin.com/in/francesco-denti/"><i class="bi bi-linkedin"></i> LinkedIn profile</a></p>
+</div>
+</div>
+<div class="home-main">
 <section id="about-the-academic-me" class="level2">
 <h2 class="anchored" data-anchor-id="about-the-academic-me">About (the academic) me</h2>
-<p><img style="float: left;vertical-align:middle;
-margin:10px 20px;border-radius: 10px;
-  " src="images/fd.jpg" width="160"></p>
 <p>I am an Associate Professor at the <a href="https://www.stat.unipd.it">Department of Statistics of University of Padova</a>. I held the role of Assistant Professor (RtdB) in the same Department (2024-2026).</p>
 <p>Previously, I held the role of Assistant Professor (RtdA) at the <a href="https://dipartimenti.unicatt.it/scienze_statistiche">Department of Statistics of Università Cattolica del Sacro Cuore - Milan</a> (2022-2024).<br>
 Prior to that, I spent two years as a Postdoctoral Scholar at the <a href="https://www.stat.uci.edu/">Department of Statistics of Univerisity of California - Irvine</a>, working under the supervision of Professor <a href="https://www.ics.uci.edu/~babaks/">Babak Shahbaba</a> (2020-2022).</p>
 <p>I obtained a Ph.D.&nbsp;in Statistics at University of Milan - Bicocca and Università della Svizzera italiana (joint program, awarded with honors) working with Professor <a href="https://search.usi.ch/en/people/f8960de6d60dd08a79b6c1eb20b7442b/mira-antonietta">Antonietta Mira</a> and Professor <a href="https://www.micheleguindani.info">Michele Guindani</a> in 2020.</p>
-<p>I am interested in Bayesian mixtures, Bayesian nonparametrics, model-based clustering, shrinkage priors, and dimensionality reduction.</p>
-<p><a href="mailto: francesco.denti@unipd.it" class="btn btn-primary"> <i class="bi bi-envelope-at"></i> Email address </a> <a href="https://scholar.google.com/citations?user=8WqmGiEAAAAJ&amp;hl=en" class="btn btn-primary"> <i class="bi bi-google"></i> Google Scholar profile </a> <a href="https://github.com/Fradenti" class="btn btn-primary"> <i class="bi bi-github"></i> GitHub profile </a> <a href="https://www.linkedin.com/in/francesco-denti/" class="btn btn-primary"> <i class="bi bi-linkedin"></i> LinkedIn profile </a></p>
+<p>I am interested in:</p>
+<div class="home-chips">
+<p><span>Bayesian mixtures</span> <span>Bayesian nonparametrics</span> <span>model-based clustering</span> <span>shrinkage priors</span> <span>dimensionality reduction</span></p>
+</div>
 <section id="news" class="level3">
 <h3 class="anchored" data-anchor-id="news">News</h3>
-<hr>
+<div class="home-news">
 <ul>
-<li><p>[<em>Nov 2026</em>] I have been promoted to <strong>Associate Professor</strong>!</p></li>
-<li><p>[<em>Oct-Nov 2026</em>] I am spending a three-week visiting period at the <a href="https://maths.ed.ac.uk"><em>University of Edinburgh, School of Mathematics</em></a></p></li>
-<li><p>[<em>May 2026</em>] I have been appointed <strong>Associate Editor</strong> for the journal <a href="https://www.sciencedirect.com/journal/computational-statistics-and-data-analysis/about/editorial-board"><em>Computational Statistics and Data Analysis</em></a></p></li>
-<li><p>[<em>January 2026</em>] I have been appointed <strong>Associate Editor</strong> for the journal <a href="https://link.springer.com/journal/10260/editorial-board"><em>Statistical Methods and Applications</em></a></p></li>
-<li><p>[<em>January 2026</em>] My project <em>BNP4BNP</em> has obtained the <strong>Seal of Excellence</strong> in the <a href="https://www.unipd.it/en/stars-call-2025"><strong>STARS@UNIPD 2025</strong> grant</a> and has been funded!</p></li>
-<li><p>[<em>November 2025</em>] I am honored to have received the <a href="https://j-isba.github.io/blackwell-rosenbluth-past-winners2025.html">2025 <strong>Blackwell-Rosenbluth award</strong></a>, assigned by <a href="https://j-isba.github.io/">j-ISBA</a> to junior researchers in Bayesian statistics based on their overall contribution to the field and to the community!</p></li>
+<li><p><span class="news-date">Nov 2026</span> I have been promoted to <strong>Associate Professor</strong>!</p></li>
+<li><p><span class="news-date">Oct-Nov 2026</span> I am spending a three-week visiting period at the <a href="https://maths.ed.ac.uk"><em>University of Edinburgh, School of Mathematics</em></a></p></li>
+<li><p><span class="news-date">May 2026</span> I have been appointed <strong>Associate Editor</strong> for the journal <a href="https://www.sciencedirect.com/journal/computational-statistics-and-data-analysis/about/editorial-board"><em>Computational Statistics and Data Analysis</em></a></p></li>
+<li><p><span class="news-date">January 2026</span> I have been appointed <strong>Associate Editor</strong> for the journal <a href="https://link.springer.com/journal/10260/editorial-board"><em>Statistical Methods and Applications</em></a></p></li>
+<li><p><span class="news-date">January 2026</span> My project <em>BNP4BNP</em> has obtained the <strong>Seal of Excellence</strong> in the <a href="https://www.unipd.it/en/stars-call-2025"><strong>STARS@UNIPD 2025</strong> grant</a> and has been funded!</p></li>
+<li><p><span class="news-date">November 2025</span> I am honored to have received the <a href="https://j-isba.github.io/blackwell-rosenbluth-past-winners2025.html">2025 <strong>Blackwell-Rosenbluth award</strong></a>, assigned by <a href="https://j-isba.github.io/">j-ISBA</a> to junior researchers in Bayesian statistics based on their overall contribution to the field and to the community!<br>
+</p></li>
 </ul>
+</div>
 </section>
 </section>
-<section id="upcoming-talks-schools-and-conferences" class="level2">
-<h2 class="anchored" data-anchor-id="upcoming-talks-schools-and-conferences">Upcoming talks, schools, and conferences</h2>
+<section id="recent-talks-schools-and-conferences" class="level2">
+<h2 class="anchored" data-anchor-id="recent-talks-schools-and-conferences">Recent talks, schools, and conferences</h2>
+<div class="home-events">
 <ul class="task-list">
 <li><label><input type="checkbox" checked=""><strong>Nordstat 2026</strong>, Helsinki, June - <em>Invited talk</em></label></li>
 <li><label><input type="checkbox" checked=""><strong>SIS-Fenstat 2026</strong>, Rome, June - <em>Member of the SC</em></label></li>
@@ -406,25 +491,33 @@ Prior to that, I spent two years as a Postdoctoral Scholar at the <a href="https
 <li><label><input type="checkbox" checked=""><strong>Non-Clinical Statistics 2026</strong>, Padova, September - <em>Plenary talk</em></label></li>
 <li><label><input type="checkbox" checked=""><strong>Rethinking the Role of Bayesianism in the Age of Modern AI</strong>, Edinburgh, October - <em>Attending</em></label></li>
 </ul>
+</div>
 <section id="contacts" class="level3">
 <h3 class="anchored" data-anchor-id="contacts">Contacts</h3>
-<hr>
-<p><strong>Email</strong>: francesco (dot) denti (at) unipd (dot) it<br>
-<strong>Office</strong>: Room 151, Via Cesare Battisti 241, Padova<br>
-<a href="https://www.stat.unipd.it">Department of Statistics</a><br>
-University of Padova, Italy <br></p>
-<div class="column" style="width:90%;">
-<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3184.220641741057!2d11.882621467933566!3d45.40452436317138!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x477eda564e652e63%3A0x7d2e14da0badd282!2sDipartimento%20di%20Scienze%20Statistiche!5e1!3m2!1sit!2sit!4v1737048284611!5m2!1sit!2sit" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+<div class="home-contact">
+<div class="contact-card">
+<p>
+<i class="bi bi-envelope-at"></i><strong>Email</strong>: francesco (dot) denti (at) unipd (dot) it
+</p>
+<p>
+<i class="bi bi-geo-alt"></i><strong>Office</strong>: Room 151, Via Cesare Battisti 241, Padova
+</p>
+<p>
+<i class="bi bi-building"></i><a href="https://www.stat.unipd.it">Department of Statistics</a><br> <i class="bi bi-bank"></i>University of Padova, Italy
+</p>
+</div>
+<div class="map-wrap">
+<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3184.220641741057!2d11.882621467933566!3d45.40452436317138!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x477eda564e652e63%3A0x7d2e14da0badd282!2sDipartimento%20di%20Scienze%20Statistiche!5e1!3m2!1sit!2sit!4v1737048284611!5m2!1sit!2sit" style="border:0;width:100%;height:100%;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
 </iframe>
 </div>
-<hr>
-<div class="column" style="width:90%;">
-<p><img src="images/newpalm.jpeg" class="img-fluid" style="float: left;vertical-align:middle; margin:50px 50px;border-radius: 10px;"></p>
+</div>
+<p><img class="home-footer-img" src="images/newpalm.jpeg" alt=""></p>
+</section>
+</section>
+</div>
 </div>
 
 
-</section>
-</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

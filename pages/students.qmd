@@ -3,20 +3,133 @@ title: "People"
 page-layout: full
 ---
   
+```{=html}
+<style>
+:root, body { --h-acc:#2c4878; --h-line:rgba(128,128,128,.35); --h-card:rgba(128,128,128,.07); }
+body.quarto-dark { --h-acc:#8db4f0; --h-line:rgba(160,160,160,.35); --h-card:rgba(160,160,160,.10); }
+
+/* ---------- stats strip (plain, no boxes) ---------- */
+.people-stats { display:flex; flex-wrap:wrap; gap:.6rem 2.2rem; margin:.5rem 0 1.5rem; padding-bottom:1rem; border-bottom:1px solid var(--h-line); }
+.stat-tile { display:flex; align-items:center; gap:.6rem; }
+.stat-tile i { font-size:1.3rem; color:var(--h-acc); }
+.stat-num { font-size:1.5rem; font-weight:800; line-height:1; color:var(--h-acc); }
+.stat-lbl { font-size:.78rem; opacity:.8; line-height:1.2; }
+
+/* ---------- people (avatar + text, no boxes) ---------- */
+.people-list ul { list-style:none; padding:0; margin:1rem 0 1.5rem; display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:1.2rem 2rem; }
+.people-list li.person { display:flex; gap:.9rem; align-items:flex-start; margin:0; padding:0; }
+.avatar { flex:0 0 auto; width:3.2rem; height:3.2rem; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:1.05rem; color:#fff; background:linear-gradient(135deg,var(--h-acc),#5b7fb8); }
+body.quarto-dark .avatar { color:#14181f; background:linear-gradient(135deg,#8db4f0,#c4d8f7); }
+.person-main { min-width:0; }
+.person-name { font-weight:700; font-size:1.05rem; color:var(--h-acc) !important; text-decoration:none !important; }
+.person-name:hover { text-decoration:underline !important; }
+.person-role { font-size:.88rem; opacity:.9; margin-top:.1rem; }
+.person-thesis { font-style:italic; font-size:.9rem; margin:.35rem 0; line-height:1.35; }
+
+/* ---------- theses (rows separated by a thin line) ---------- */
+.thesis-list ul { list-style:none; padding:0; margin:.5rem 0 1.5rem; }
+.thesis-list li.thesis { display:flex; gap:1.2rem; align-items:flex-start; margin:0; padding:.8rem 0; border-bottom:1px solid var(--h-line); }
+.thesis-list li.thesis:last-child { border-bottom:0; }
+.th-date { flex:0 0 4.6rem; font-size:.72rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--h-acc); line-height:1.15; padding-top:.15rem; }
+.th-date b { display:block; font-size:1.05rem; letter-spacing:0; }
+.th-body { min-width:0; }
+.th-title { font-style:italic; font-weight:600; line-height:1.35; }
+.th-name { font-size:.9rem; margin:.2rem 0 .25rem; }
+.th-name i { color:var(--h-acc); margin-right:.3rem; }
+.chips { display:flex; flex-wrap:wrap; gap:.15rem 1.1rem; margin-top:.25rem; }
+.chip { display:inline-flex; align-items:center; gap:.3rem; font-size:.8rem; opacity:.85; }
+.chip i { color:var(--h-acc); }
+@media (max-width:576px) { .thesis-list li.thesis { flex-direction:column; gap:.2rem; } .th-date { flex-basis:auto; } .th-date b { display:inline; margin-left:.3rem; } }
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const esc = s => s.replace(/[&<>]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;" }[c]));
+  const html = nodes => nodes.map(n => n.nodeType === 3 ? esc(n.nodeValue) : n.outerHTML).join("");
+  const clean = s => s.replace(/\s+/g, " ").trim();
+  const unquote = h => h.replace(/^\s*["“”']+\s*/, "").replace(/\s*["“”']+\s*$/, "");
+  const chip = (icon, t) => `<span class="chip"><i class="bi ${icon}"></i>${t}</span>`;
+  const splitLines = host => { const L = [[]]; host.childNodes.forEach(n => n.nodeName === "BR" ? L.push([]) : L[L.length - 1].push(n)); return L; };
+  const counts = { postdocs:0, phds:0, MSc:0, BSc:0 };
+
+  // ---- postdocs / PhD students ----
+  document.querySelectorAll(".people-list").forEach(box => {
+    const kind = box.classList.contains("postdocs") ? "postdocs" : "phds";
+    box.querySelectorAll("li").forEach(li => { try {
+      const host = li.querySelector(":scope > p") || li;
+      const [l0, ...rest] = splitLines(host);
+      const a = l0.find(n => n.nodeName === "A"); if (!a) return;
+      const em = l0.find(n => n.nodeName === "EM");
+      const mid = l0.filter(n => n !== a && n !== em);
+      const role = html(mid).replace(/^\s*,\s*/, "").replace(/\s*-\s*$/, "").trim();
+      const dateTxt = clean(rest.map(L => L.map(n => n.textContent).join("")).join(" "));
+      const nm = clean(a.textContent), parts = nm.split(" ");
+      const ini = (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+      li.className = "person"; counts[kind]++;
+      li.innerHTML = `<div class="avatar">${ini}</div><div class="person-main">` +
+        `<a class="person-name" href="${a.getAttribute("href")}">${esc(nm)}</a>` +
+        (role.replace(/<[^>]+>/g,"").trim() ? `<div class="person-role">${role}</div>` : "") +
+        (em ? `<div class="person-thesis">${unquote(em.innerHTML)}</div>` : "") +
+        (dateTxt ? `<div class="chips">${chip(/expected/i.test(dateTxt) ? "bi-hourglass-split" : "bi-calendar-event", esc(dateTxt))}</div>` : "") +
+        `</div>`;
+    } catch (e) { console.warn("people: skipped", e, li); } });
+  });
+
+  // ---- theses ----
+  document.querySelectorAll(".thesis-list li").forEach(li => { try {
+    const host = li.querySelector(":scope > p") || li;
+    const st = host.querySelector("strong"), em = host.querySelector("em");
+    if (!st || !em) return;
+    const nodes = [...host.childNodes];
+    const iSt = nodes.indexOf(st), iEm = nodes.indexOf(em);
+    const name = clean(nodes.slice(iSt + 1, iEm).map(n => n.textContent).join("")).replace(/^:\s*/, "").replace(/\s*-\s*$/, "");
+    const tail = clean(nodes.slice(iEm + 1).map(n => n.textContent).join(" "));
+    const lang = (tail.match(/redacted in (\w+)/i) || [])[1];
+    const deg  = tail.match(/\b(MSc|BSc)\s+in\s+(.+?)\s*@/);
+    const cos  = (tail.match(/co-supervised with\s+(.+?)\s*$/i) || [])[1];
+    const dm   = clean(st.textContent).replace(/:$/, "").match(/^([A-Za-z]{3})\s+(\d{2})$/);
+    const date = dm ? `${dm[1]}<b>20${dm[2]}</b>` : esc(clean(st.textContent));
+    if (deg) counts[deg[1]]++;
+    li.className = "thesis";
+    li.innerHTML = `<div class="th-date">${date}</div><div class="th-body">` +
+      `<div class="th-title">${unquote(em.innerHTML)}</div>` +
+      `<div class="th-name"><i class="bi bi-person-fill"></i>${esc(name)}</div>` +
+      `<div class="chips">` +
+        (deg ? chip("bi-mortarboard", esc(deg[1] + " in " + deg[2])) : "") +
+        (lang ? chip("bi-translate", esc(lang)) : "") +
+        (cos ? chip("bi-people-fill", "with " + esc(cos)) : "") +
+      `</div></div>`;
+  } catch (e) { console.warn("theses: skipped", e, li); } });
+
+  // ---- stats strip ----
+  const tile = (n, icon, label) => n ? `<div class="stat-tile"><i class="bi ${icon}"></i><div><div class="stat-num">${n}</div><div class="stat-lbl">${label}</div></div></div>` : "";
+  const box = document.querySelector(".people-stats");
+  if (box) box.innerHTML = tile(counts.postdocs, "bi-person-badge", "Postdoc") + tile(counts.phds, "bi-mortarboard-fill", "Ph.D. students") +
+                           tile(counts.MSc, "bi-journal-bookmark", "MSc theses supervised") + tile(counts.BSc, "bi-journal-text", "BSc theses supervised");
+});
+</script>
+```
+
+<div class="people-stats"></div>
+
 ## Postdocs  
 
+::: {.people-list .postdocs}
 - [Marco Dalla Pria](https://marcodallapria.github.io/), working on the [BNP4BNP project](https://fradenti.github.io/pages/projects.html)  
 October 2026 -- Ongoing
+:::
 
   
 ## Ph.D. students
-  
+
+::: {.people-list .phds}
 - [Andrea Ongarato](https://andreaonga.github.io),    
 Expected discussion date: February 2029 
 
   
 - [Alex Cecchetto](https://alexcecchetto.github.io/), co-supervised with D. Risso and A. Salim - *"Latent Structure Modeling in Single Cell and Spatial Transcriptomics"*  
 Expected discussion date: February 2027 
+:::
 
 
 ## Supervisions
@@ -25,7 +138,7 @@ Expected discussion date: February 2027
   
 ### University of Padova
   
-::: {.list .list-inside .list-decimal}
+::: {.thesis-list}
 
 - **Sep 26**: Patrik Lazzarin - *"Tecnica di riduzione della dimensionalità per tensori: un approccio Bayesiano adattivo"*  
   (redacted in Italian), MSc in Statistics @ UniPD - co-supervised with A. Canale  
@@ -44,7 +157,7 @@ Expected discussion date: February 2027
   
 ### Università Cattolica del Sacro Cuore
   
-::: {.list .list-inside .list-decimal}
+::: {.thesis-list}
 -   **Dec 23**: Francesco Donelli - *"Manufacturing plant’s production: forecasting of demand level via Gaussian Process Regression"*, MSc in Data Analytics for Business @ Unicatt
 
 -   **Feb 24**: Francesco Esposito - *"A Bayesian hierarchical approach for modeling the outcome of football matches"*, MSc in Data Analytics for Business @ Unicatt
@@ -53,8 +166,8 @@ Expected discussion date: February 2027
 
 :::
   
-### Politecnico of Milan
-::: {.list .list-inside .list-decimal}
+### Politecnico di Milano
+::: {.thesis-list}
 -   **Apr 24**: Michele Cosi - *"A Bayesian Cointegration Model for Spatial Alignment of Particulate Matter Data Sources"*, MSc in Mathematical Engineering @ Polimi - co-supervised with A. Guglielmi
 :::
   
@@ -62,7 +175,7 @@ Expected discussion date: February 2027
   
 ### University of Padova
   
-::: {.list .list-inside .list-decimal}
+::: {.thesis-list}
 
 
 - **Nov 26**: Daria Maksimovic - *"'More Than a Feeling': Sentiment Analysis e Topic Modeling Dinamico per l'Analisi dei Testi Musicali"* (redacted in Italian), BSc in Statistica per le Tecnologie e le Scienze @ UniPD
@@ -96,7 +209,7 @@ Expected discussion date: February 2027
 
 ### Università Cattolica del Sacro Cuore
 
-::: {.list .list-inside .list-decimal}
+::: {.thesis-list}
 -   **Sep 23**: Gabriele Nicolasi - *"Scomposizione delle serie storiche dei tassi di occupazione: indici europei e italiani a confronto"* (redacted in Italian), BSc in Economics and Management @ Unicatt
 :::
 
